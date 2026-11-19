@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "checker", "methods", "host"]
+members = ["core", "checker", "methods", "host", "verifier"]
 exclude = ["methods/guest"]
 
 [workspace.package]

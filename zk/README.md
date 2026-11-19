@@ -9,6 +9,7 @@ library and commits what it checked to the journal (public output).
 | `checker` | The checking loop and the canonical printer, used natively and in the guest |
 | `methods`, `methods/guest` | The guest program and the build that embeds its ELF and image ID |
 | `host` | Feeds files to the guest: `native`, `execute`, `prove`, `image-id` |
+| `verifier` | Accepts or rejects a receipt, translates its statement to Lean, and checks the Lean file bound to it |
 
 Versions: `risc0-zkvm` 3.1.0 (toolchain installed with `rzup install`),
 `kontroli` 0.4.0, the library behind `kocheck` 0.4.2.
@@ -71,3 +72,45 @@ Almost all the cost is rechecking Pure (about 570 cycles per byte of
 
 The image ID depends on the exact guest build. It is reproducible only
 with RISC Zero's Docker build, which this prototype does not use yet.
+
+## Real receipt (step 4)
+
+```bash
+./zk/prove.sh    # writes zk/receipts/ (about 35 minutes on the CPU)
+./zk/verify.sh   # accepts the receipt and rejects four tampered variants
+```
+
+`zk/receipts/` holds the succinct receipt, its journal as JSON, the proving
+statistics and the guest image ID. Measured on 2026-11-19 on a 24-core
+x86-64 CPU with 125 GB of memory, without a GPU:
+
+| Measure | Value |
+| --- | --- |
+| Proving time (succinct receipt) | 2,072 s (34.5 minutes), 739 CPU-minutes |
+| Cycles | 28,210,180 user, 33,816,576 total (33 segments) |
+| Receipt size | 232,034 bytes (bincode) |
+| Journal size | 4,404 bytes |
+| Receipt SHA-256 | `0545accc85376da5064c85a93ac90aacd16d6ceeecb888b948628ab150a2a2c9` |
+| Verification time | well under a second |
+
+## Verifier
+
+`verifier` takes the receipt, a file with the expected image ID, a policy
+and the expected theorem name. It accepts only if all of these hold:
+
+1. The receipt verifies against the image ID. Dev-mode (fake) receipts are
+   rejected whatever `RISC0_DEV_MODE` says.
+2. The journal satisfies the policy `policy/pure.json`: the first files are
+   `STTfa.dk` and `Pure.dk` with the pinned hashes, `eta` is off, and the
+   declarations without a body and the rewrite rules are exactly those of
+   STTfa and Pure. So the private demo file adds no axiom and no rule.
+3. The journal names the expected theorem.
+4. The statement translates into Lean (see `../lean/README.md`).
+
+The policy was generated from a native check of `STTfa.dk` and `Pure.dk`
+alone (not from the demo) and reviewed: 30 declarations (7 of STTfa, 15
+constants and 8 axioms of Pure) and the 3 rules of STTfa.
+
+`verify.sh` confirms that the verifier rejects the receipt with a wrong
+image ID, a corrupted seal, a wrong theorem name, and a policy that leaves
+out the axiom `Pure.equal_elim`.

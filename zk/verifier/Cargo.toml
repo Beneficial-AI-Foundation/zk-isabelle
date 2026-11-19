@@ -1,0 +1,17 @@
+[package]
+name = "verifier"
+description = "Verifies a Kontroli guest receipt and binds a Lean axiom to it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+zk-core = { workspace = true }
+risc0-zkvm = { workspace = true, features = ["std"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+bincode = { workspace = true }
+hex = { workspace = true }
+sha2 = { workspace = true }
+clap = { workspace = true }
+anyhow = "1"
