@@ -21,39 +21,31 @@ is accepted on the strength of the verified receipt instead of a Lean proof.
 ## Flow
 
 ```mermaid
-flowchart TD
-    subgraph ISA["1. Isabelle"]
-        A["Theory file (.thy)<br/>theorem and its proof"]
-        B["isabelle_dedukti export<br/>proof terms to Dedukti"]
-        C["Dedukti files (.dk)<br/>declarations, statement, proof"]
-        A --> B --> C
+flowchart LR
+    subgraph S1["1. Isabelle"]
+        direction TB
+        A["Theory file<br/>(.thy)"] --> B["isabelle_dedukti<br/>export"] --> C["Proof in<br/>Dedukti (.dk)"]
     end
-
-    subgraph ZK["2. Prover machine"]
-        D["Host program<br/>passes the .dk files as private input"]
-        subgraph G["zkVM guest (RISC Zero)"]
-            E["Kontroli<br/>parse and type-check"]
-            F["Commit public output<br/>hash of statement and the declarations it uses"]
-            E -->|"checks"| F
-        end
-        H["Receipt<br/>public output + seal, bound to the guest image ID"]
-        D --> E
-        F --> H
+    subgraph S2["2. zkVM guest"]
+        direction TB
+        D["Kontroli<br/>type-checks"] --> E["Commits hash<br/>of statement"]
     end
-
-    subgraph VER["3. Verifier"]
-        I["Verify the receipt<br/>against the expected image ID<br/>and the expected statement hash"]
+    subgraph S3["3. Receipt"]
+        direction TB
+        F["Public output<br/>and seal"] --> G["Bound to<br/>guest image ID"]
     end
-
-    subgraph LEAN["4. Lean"]
-        J["Theorem statement in Lean<br/>introduced as an axiom"]
-        K["Downstream Lean proofs<br/>use the axiom"]
-        J --> K
+    subgraph S4["4. Verifier"]
+        direction TB
+        H["Checks<br/>the receipt"] --> I["Checks image ID<br/>and hash"]
     end
-
-    C --> D
-    H --> I
-    I -->|"receipt is valid"| J
+    subgraph S5["5. Lean"]
+        direction TB
+        J["Statement<br/>as axiom"] --> K["Used in<br/>Lean proofs"]
+    end
+    S1 -->|"private input"| S2
+    S2 --> S3
+    S3 --> S4
+    S4 -->|"valid"| S5
 ```
 
 What travels between the steps:
