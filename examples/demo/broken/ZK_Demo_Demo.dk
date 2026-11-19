@@ -1,0 +1,21 @@
+(; Theory ZK_Demo.Demo ;)
+
+(; Types ;)
+
+(; Undefined classes ;)
+
+(; Undefined constants ;)
+
+(; Defined constants ;)
+
+(; Defined classes ;)
+
+(; Axioms ;)
+
+(; Definitional theorems ;)
+
+(; Theorems ;)
+thm proof_204 (Aa__var : STTfa.El STTfa.prop) (Ba__var : STTfa.El STTfa.prop) : STTfa.Prf (STTfa.imp Aa__var (STTfa.imp (STTfa.imp Aa__var Ba__var) (Pure.prop_const Ba__var))) := H__var : STTfa.Prf Aa__var => Ha__var : STTfa.Prf (STTfa.imp Aa__var Ba__var) => Pure.proof_14 Ba__var (Ha__var H__var).
+thm proof_206 (Aa__var : STTfa.El STTfa.prop) (Ba__var : STTfa.El STTfa.prop) (Ca__var : STTfa.El STTfa.prop) : STTfa.Prf (STTfa.imp Aa__var (STTfa.imp (STTfa.imp Aa__var Ba__var) (STTfa.imp (STTfa.imp Aa__var (STTfa.imp Ba__var Ca__var)) (Pure.prop_const Ca__var)))) := H__var : STTfa.Prf Aa__var => Ha__var : STTfa.Prf (STTfa.imp Aa__var Ba__var) => Hb__var : STTfa.Prf (STTfa.imp Aa__var (STTfa.imp Ba__var Ca__var)) => Pure.proof_14 Ca__var (Hb__var H__var (Pure.proof_20 Ba__var (proof_204 Aa__var Ba__var H__var Ha__var))).
+thm proof_208 (Aa__var : STTfa.El STTfa.prop) (Ba__var : STTfa.El STTfa.prop) (Ca__var : STTfa.El STTfa.prop) : STTfa.Prf (STTfa.imp Aa__var (STTfa.imp (STTfa.imp Aa__var Ba__var) (STTfa.imp (STTfa.imp Aa__var (STTfa.imp Ba__var Ca__var)) (Pure.prop_const Ca__var)))) := H__var : STTfa.Prf Aa__var => Ha__var : STTfa.Prf (STTfa.imp Aa__var Ba__var) => Hb__var : STTfa.Prf (STTfa.imp Aa__var (STTfa.imp Ba__var Ca__var)) => Pure.proof_14 Ca__var (Pure.proof_20 Ca__var (proof_206 Aa__var Ba__var Ca__var H__var Ha__var Hb__var)).
+thm imp_distrib (A__var : STTfa.El STTfa.prop) (B__var : STTfa.El STTfa.prop) (C__var : STTfa.El STTfa.prop) : STTfa.Prf (STTfa.imp (STTfa.imp A__var (STTfa.imp B__var C__var)) (STTfa.imp (STTfa.imp A__var B__var) (STTfa.imp A__var C__var))) := H__var : STTfa.Prf (STTfa.imp A__var (STTfa.imp B__var C__var)) => Ha__var : STTfa.Prf (STTfa.imp A__var B__var) => Hb__var : STTfa.Prf A__var => Pure.proof_20 C__var (proof_208 A__var B__var C__var Hb__var Ha__var Ha__var).

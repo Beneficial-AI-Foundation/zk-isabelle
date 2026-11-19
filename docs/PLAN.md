@@ -62,9 +62,11 @@ axiom isa_ZK_Demo_lemma : ∀ A B C : Prop, (A → B → C) → (A → B) → A 
 ## Unknowns to test first
 
 1. **Exporter on our setup:** the `isabelle_dedukti` README says it targets Isabelle2025, but nobody here has run it yet. This is the first thing to try.
+   *Found (2026-11-19):* it works on Isabelle2025 at commit `925d138`. Its output is written for `dkcheck`; `kocheck` needs two textual changes first (drop `#REQUIRE` lines and each module's own name prefix), done by `examples/normalise.sh`. The `kocheck` route is no longer exercised in the exporter's own CI.
 2. **Kontroli in a zkVM guest:** the `kontroli` library is `#![no_std]`, which is promising. Its dependencies and the parallel features of `kocheck` (`-j`, `-c`) are untested for a guest target; the guest should check sequentially.
 3. **Proof cost:** Pure at about 60K should be cheap. Groups at about 12M is unmeasured and may need continuations or recursion to stay practical.
 4. **Theorem shape in the export:** whether theorems arrive as definitions with proof bodies (see the axiom check above), and whether the exporter rejects oracles such as `sorry` and `skip_proofs`.
+   *Found (2026-11-19):* every theorem arrives as `thm name : statement := proof.`, so the checker type-checks its body; axioms arrive as declarations without a body (eight in Pure). On a proof that uses `sorry`, the exporter crashes while decoding the proof, prints a stack trace, still exits with status 0, and leaves the theorem out of the `.dk` file. So the export scripts check that the target theorem is present, and the guest requires it.
 5. **HOL statements in Lean:** HOL's `bool` versus Lean's `Prop`, and Isabelle type classes such as `comm_monoid_add`, make the translator the hardest part of the next stage. For the Pure lemma the mapping is direct.
 
 ## Trust base
