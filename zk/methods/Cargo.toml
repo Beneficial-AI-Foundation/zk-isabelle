@@ -1,0 +1,12 @@
+[package]
+name = "methods"
+description = "Builds the RISC Zero guest and exposes its ELF and image ID"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+risc0-build = { workspace = true }
+
+[package.metadata.risc0]
+methods = ["guest"]

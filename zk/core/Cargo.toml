@@ -1,0 +1,9 @@
+[package]
+name = "zk-core"
+description = "Types shared by the guest, the host and the verifier"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }

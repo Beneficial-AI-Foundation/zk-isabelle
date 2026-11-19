@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = ["core", "checker", "methods", "host"]
+exclude = ["methods/guest"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+zk-core = { path = "core" }
+zk-checker = { path = "checker" }
+methods = { path = "methods" }
+kontroli = "=0.4.0"
+risc0-zkvm = { version = "=3.1.0", default-features = false }
+risc0-build = "=3.0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bincode = "1.3"
+hex = "0.4"
+sha2 = "0.10"
+clap = { version = "4", features = ["derive"] }
+
+# Proving is slow without optimisation, even in debug builds.
+[profile.dev]
+opt-level = 3
+
+[profile.release]
+debug = 1
+lto = true

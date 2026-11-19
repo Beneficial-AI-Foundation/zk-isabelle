@@ -2,7 +2,7 @@
 
 **Zero-knowledge proofs that an Isabelle proof type-checks, so that Lean can use the theorem without re-checking the proof.**
 
-> Status: steps 1 and 2 of 7 done (Pure and a one-lemma session exported to Dedukti and checked with `kocheck`).
+> Status: steps 1 to 3 of 7 done (exports checked with `kocheck`, and with Kontroli inside the RISC Zero executor).
 
 ## Idea
 
@@ -78,4 +78,4 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan, including what the receipt c
 
 ## Status
 
-Steps 1 and 2 of [docs/PLAN.md](docs/PLAN.md) are done: Pure and the session `ZK_Demo` (one lemma, in [isabelle/](isabelle/)) are exported to Dedukti, and `kocheck` accepts the exports and rejects copies with a broken proof (see [examples/](examples/)). The next step is Kontroli as a RISC Zero guest.
+Steps 1 and 2 of [docs/PLAN.md](docs/PLAN.md) are done: Pure and the session `ZK_Demo` (one lemma, in [isabelle/](isabelle/)) are exported to Dedukti, and `kocheck` accepts the exports and rejects copies with a broken proof (see [examples/](examples/)). Step 3 is done too: Kontroli runs as a RISC Zero guest and checks Pure plus the demo in 28.2 million cycles (see [zk/](zk/)). The next step is a real receipt.

@@ -1,0 +1,13 @@
+[package]
+name = "zk-checker"
+description = "Checks Dedukti files with Kontroli and computes the public output"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+zk-core = { workspace = true }
+kontroli = { workspace = true }
+
+[dev-dependencies]
+sha2 = { workspace = true }
