@@ -2,7 +2,7 @@
 
 **Zero-knowledge proofs that an Isabelle proof type-checks, so that Lean can use the theorem without re-checking the proof.**
 
-> Status: prototype setup. Nothing is built yet.
+> Status: step 1 of 7 done (Pure exported to Dedukti and checked with `kocheck`).
 
 ## Idea
 
@@ -78,4 +78,4 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan, including what the receipt c
 
 ## Status
 
-Prototype setup. The first step is exporting Pure to Dedukti and checking it natively; see [docs/PLAN.md](docs/PLAN.md).
+Step 1 of [docs/PLAN.md](docs/PLAN.md) is done: Pure is exported to Dedukti, and `kocheck` accepts the export and rejects a copy with a broken proof (see [examples/](examples/)). The next step is the tiny session `ZK_Demo`.
