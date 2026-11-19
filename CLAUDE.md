@@ -28,6 +28,9 @@ Notes:
 - `isabelle_dedukti` targets Isabelle2025. Use the exact Isabelle version its README names, and follow its README for registering the component and for the export commands.
 - The `kontroli` crate on crates.io (0.4.0) is the library only, and it is `#![no_std]`, which is a good sign for running it as a zkVM guest. The `kocheck` binary is a separate crate.
 - The kontroli-rs repository ships `examples/pure.dk`, which can be the first guest input before our own export works.
+- Versions in use (2026-11-19): Isabelle2025, `isabelle_dedukti` at `925d138`, `kocheck` 0.4.2 (`kontroli` 0.4.0), RISC Zero 3.1.0 (`rzup install`; crates `risc0-zkvm` 3.1.0 and `risc0-build` 3.0.7), Lean 4.28.0.
+- `kocheck` does not accept the exporter's files as they are: `examples/normalise.sh` drops `#REQUIRE` lines and each module's own name prefix. The guest checks the normalised files.
+- The exporter exits with status 0 even when it fails on a proof (for example one with `sorry`) and then leaves the theorem out, so always check that the target theorem is present.
 
 ## Milestones
 
@@ -62,14 +65,15 @@ Kontroli rechecks every proof from the exported terms, so the Isabelle kernel an
 
 Lean itself is trusted as usual, with the axiom taken on trust.
 
-## Open risks
+## Risks and their status
 
-- **The receipt must expose unproved declarations.** Dedukti accepts any declared symbol of type `prf P` with no body, so a file could simply declare the theorem. The journal must commit to every constant declared without a body, or the guest must check that list against a fixed allow-list. How the exporter represents a proved theorem is not yet confirmed, and it decides how this check is written.
-- **Kontroli as a zkVM guest is untested.** The library is `no_std`, but its dependencies are untested for a guest target, and the parallel `kocheck` features (`-j`, `-c`) should not be used in the guest. Try it early, with `examples/pure.dk` if our export is not ready.
-- **The exporter is untested on our setup.** Run it first, and check whether it rejects oracles such as `sorry` and `skip_proofs`.
-- **Proof cost.** Pure at about 60K should be cheap; HOL Groups at about 12M is unmeasured. Keep the first milestones on Pure only.
+- **The receipt must expose unproved declarations.** Dedukti accepts any declared symbol of type `prf P` with no body, so a file could simply declare the theorem. The journal must commit to every constant declared without a body, or the guest must check that list against a fixed allow-list. Status: handled. Theorems arrive as `thm name : statement := proof.`; the journal lists every declaration without a body and every rewrite rule, and the verifier checks both against `zk/policy/pure.json`.
+- **Kontroli as a zkVM guest is untested.** The library is `no_std`, but its dependencies are untested for a guest target, and the parallel `kocheck` features (`-j`, `-c`) should not be used in the guest. Status: works. `kontroli` 0.4.0 builds unchanged for RISC Zero 3.1.0 and checks Pure plus the demo in 28.2 million cycles.
+- **The exporter on our setup.** Status: works on Isabelle2025 after normalisation for `kocheck`. It does not reject `sorry` cleanly: it exits with status 0 and leaves the theorem out, so the scripts and the guest check that the target theorem is present.
+- **Proof cost.** Pure at about 60K should be cheap; HOL Groups at about 12M is unmeasured. Keep the first milestones on Pure only. Status: Pure alone costs 27.2 million guest cycles; Pure plus the demo costs 28.2 million and 34.5 minutes of CPU proving. Groups remains unmeasured.
 
 ## Repository conventions
 
 - Default branch: `main`.
-- Suggested layout once code exists: `isabelle/` (session and theories), `examples/` (exported `.dk` fixtures), `zk/` (RISC Zero host, guest and verifier), `lean/` (Lake project).
+- Layout: `isabelle/` (session and theories), `examples/` (exported `.dk` fixtures and the export scripts), `zk/` (RISC Zero guest, host, verifier, policy and receipts), `lean/` (Lake project).
+- Each milestone has a check script; the README section "Reproduce" lists them in order. Run the ones a change touches before committing.

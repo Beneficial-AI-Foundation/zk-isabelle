@@ -22,6 +22,7 @@ The receipt says "these files type-check", so its public output has to pin down 
 - **Axioms:** the list of constants declared without a body, or a check inside the guest that this list equals a fixed allow-list. Dedukti accepts any declared symbol of type `prf P` with no body, so without this check a file could simply declare the theorem.
 
 How the exporter represents a proved theorem (a definition with its proof as body, or something else) is not yet confirmed, and it decides how the axiom check is written.
+*Found (2026-11-19):* a proved theorem arrives as `thm name : statement := proof.`, and an axiom as a declaration without a body. The guest commits every declaration without a body and every rewrite rule; the verifier checks both lists against a reviewed policy (`zk/policy/pure.json`).
 
 ## Binding the Lean statement to the receipt
 

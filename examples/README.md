@@ -1,7 +1,7 @@
 # Dedukti fixtures
 
 `.dk` files exported from Isabelle with `isabelle_dedukti`, normalised so
-that `kocheck` accepts them. These are the files the zkVM guest will check.
+that `kocheck` accepts them. These are the files the zkVM guest checks.
 
 | Directory | Content | Made by |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ The exporter also writes `session_Pure.dk`, which holds only
 - Declarations without a body whose type is a proof (`Prf ...`): the eight
   Pure axioms `sort_constraint_def`, `reflexive`, `symmetric`,
   `transitive`, `equal_intr`, `equal_elim`, `abstract_rule` and
-  `combination`. These are the candidates for the guest's allow-list.
+  `combination`. They are in the policy `zk/policy/pure.json` that the verifier checks every receipt against.
 - Other declarations without a body are types and term constants
   (`itself`, `dummy`, `proof`, `eq`, `type`, `dummy_pattern`,
   `sort_constraint`, and the proof term syntax `Appt`, `AppP`, `Abst`,

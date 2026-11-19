@@ -41,7 +41,8 @@ The journal holds:
 
 Why the declarations and rules are public: Dedukti accepts any declared
 constant of type `Prf P` without a proof, so a private file could simply
-declare the theorem. The verifier compares both lists with an allow-list.
+declare the theorem. The verifier compares both lists with the policy in
+`policy/pure.json` (see Verifier below).
 
 For the demo, the journal lists 30 declarations (7 from `STTfa.dk`, among
 them the definitions `El` and `Prf` that have no body; 23 from `Pure.dk`,
