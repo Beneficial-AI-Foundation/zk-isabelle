@@ -2,7 +2,7 @@
 
 **Zero-knowledge proofs that an Isabelle proof type-checks, so that Lean can use the theorem without re-checking the proof.**
 
-> Status: steps 1 to 6 of 7 done (exports checked with `kocheck` and inside RISC Zero; a real receipt; a Lean axiom that `lake build` accepts only with that receipt).
+> Status: all 7 steps of the first slice done: an Isabelle/Pure lemma, checked by Kontroli inside RISC Zero, used in Lean as an axiom that `lake build` accepts only with the receipt.
 
 ## Idea
 
@@ -78,4 +78,4 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan, including what the receipt c
 
 ## Status
 
-Steps 1 and 2 of [docs/PLAN.md](docs/PLAN.md) are done: Pure and the session `ZK_Demo` (one lemma, in [isabelle/](isabelle/)) are exported to Dedukti, and `kocheck` accepts the exports and rejects copies with a broken proof (see [examples/](examples/)). Step 3 is done too: Kontroli runs as a RISC Zero guest and checks Pure plus the demo in 28.2 million cycles (see [zk/](zk/)). Step 4 is done: a real succinct receipt (232 KB, 34.5 minutes of CPU proving) verifies against the pinned image ID and the policy for Pure. Step 5 is done: the verifier translates the statement in the receipt into the Lean axiom `∀ (A B C : Prop), (A → B → C) → (A → B) → A → C` (see [lean/](lean/)). Step 6 is done: `lake build` verifies the receipt and fails if the axiom or the receipt changes. The next step is a Lean corollary that uses the axiom.
+Steps 1 and 2 of [docs/PLAN.md](docs/PLAN.md) are done: Pure and the session `ZK_Demo` (one lemma, in [isabelle/](isabelle/)) are exported to Dedukti, and `kocheck` accepts the exports and rejects copies with a broken proof (see [examples/](examples/)). Step 3 is done too: Kontroli runs as a RISC Zero guest and checks Pure plus the demo in 28.2 million cycles (see [zk/](zk/)). Step 4 is done: a real succinct receipt (232 KB, 34.5 minutes of CPU proving) verifies against the pinned image ID and the policy for Pure. Step 5 is done: the verifier translates the statement in the receipt into the Lean axiom `∀ (A B C : Prop), (A → B → C) → (A → B) → A → C` (see [lean/](lean/)). Step 6 is done: `lake build` verifies the receipt and fails if the axiom or the receipt changes. Step 7 is done: Lean corollaries use the axiom, and `#print axioms` lists only the Isabelle axiom and Lean's standard ones. The next stage is in [docs/PLAN.md](docs/PLAN.md).
