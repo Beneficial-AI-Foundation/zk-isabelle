@@ -59,13 +59,15 @@ What travels between the steps:
 
 ## What has to be trusted
 
-The Lean axiom is only as sound as each link in the chain:
+Because the proof is rechecked from the exported terms, the Isabelle kernel and the exporter's proof translation drop out of what must be trusted. What remains:
 
-1. **Isabelle proof terms.** The exported terms come from Isabelle's proof term recording, not from the Isabelle kernel's own checks.
-2. **The exporter.** `isabelle_dedukti` must translate Isabelle's logic faithfully into Dedukti.
+1. **The Dedukti encoding of Isabelle's logic.** The Pure and HOL preludes must be faithful.
+2. **The exported statement.** The exporter must give each theorem the statement Isabelle actually proved.
 3. **Kontroli.** Its parser and type checker must reject every ill-typed input.
-4. **The zkVM.** The RISC Zero proof system must be sound, and the guest image ID must match the audited guest code.
-5. **The statement translation.** The Lean statement must mean the same thing as the Isabelle statement whose hash the receipt commits to.
+4. **The zkVM.** The RISC Zero proof system must be sound, and the guest image ID must match the reviewed guest code.
+5. **The statement translation.** The Lean statement must mean the same thing as the Dedukti statement the receipt commits to.
+
+See [docs/PLAN.md](docs/PLAN.md) for the full plan, including what the receipt commits to and the unknowns to test first.
 
 ## Components
 
@@ -76,4 +78,4 @@ The Lean axiom is only as sound as each link in the chain:
 
 ## Status
 
-Prototype setup. The next step is a minimal guest that runs Kontroli on a small hand-written `.dk` file.
+Prototype setup. The first step is exporting Pure to Dedukti and checking it natively; see [docs/PLAN.md](docs/PLAN.md).
