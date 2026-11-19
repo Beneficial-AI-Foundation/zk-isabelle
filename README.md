@@ -1,4 +1,4 @@
-# zk-dedukti
+# zk-isabelle
 
 **Zero-knowledge proofs that an Isabelle proof type-checks, so that Lean can use the theorem without re-checking the proof.**
 
