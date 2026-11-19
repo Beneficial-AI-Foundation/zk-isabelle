@@ -1,0 +1,158 @@
+{
+  "files": [
+    {
+      "name": "STTfa.dk",
+      "sha256": "fbbc348d8659db8a8604ce288d0943a3772f6e731ed71f13e2f114ed46d80d15"
+    },
+    {
+      "name": "Pure.dk",
+      "sha256": "258f418e07f53f258bcec37d00ee7afc41b19738be61529aeefa0d01aadcb271"
+    },
+    {
+      "name": "ZK_Demo_Demo.dk",
+      "sha256": "3a99a22bb01175288d02d4586ed0d462a0335408f03888e16ce495cfc15dbcf1"
+    }
+  ],
+  "eta": false,
+  "theorem": "ZK_Demo_Demo.proof_208",
+  "statement": "(Aa__var : (STTfa.El STTfa.prop) -> (Ba__var : (STTfa.El STTfa.prop) -> (Ca__var : (STTfa.El STTfa.prop) -> (STTfa.Prf (STTfa.imp Aa__var (STTfa.imp (STTfa.imp Aa__var Ba__var) (STTfa.imp (STTfa.imp Aa__var (STTfa.imp Ba__var Ca__var)) (Pure.prop_const Ca__var))))))))",
+  "declarations": [
+    {
+      "name": "STTfa.Set",
+      "statement": "Type"
+    },
+    {
+      "name": "STTfa.arr",
+      "statement": "(STTfa.Set -> (STTfa.Set -> STTfa.Set))"
+    },
+    {
+      "name": "STTfa.El",
+      "statement": "(STTfa.Set -> Type)"
+    },
+    {
+      "name": "STTfa.prop",
+      "statement": "STTfa.Set"
+    },
+    {
+      "name": "STTfa.imp",
+      "statement": "((STTfa.El STTfa.prop) -> ((STTfa.El STTfa.prop) -> (STTfa.El STTfa.prop)))"
+    },
+    {
+      "name": "STTfa.all",
+      "statement": "(a : STTfa.Set -> (((STTfa.El a) -> (STTfa.El STTfa.prop)) -> (STTfa.El STTfa.prop)))"
+    },
+    {
+      "name": "STTfa.Prf",
+      "statement": "((STTfa.El STTfa.prop) -> Type)"
+    },
+    {
+      "name": "Pure.itself",
+      "statement": "(STTfa.Set -> STTfa.Set)"
+    },
+    {
+      "name": "Pure.dummy",
+      "statement": "STTfa.Set"
+    },
+    {
+      "name": "Pure.proof",
+      "statement": "STTfa.Set"
+    },
+    {
+      "name": "Pure.eq",
+      "statement": "(_a__var : STTfa.Set -> (STTfa.El (STTfa.arr _a__var (STTfa.arr _a__var STTfa.prop))))"
+    },
+    {
+      "name": "Pure.type",
+      "statement": "(_a__var : STTfa.Set -> (STTfa.El (Pure.itself _a__var)))"
+    },
+    {
+      "name": "Pure.dummy_pattern",
+      "statement": "(_a__var : STTfa.Set -> (STTfa.El _a__var))"
+    },
+    {
+      "name": "Pure.Appt",
+      "statement": "(_a__var : STTfa.Set -> (STTfa.El (STTfa.arr Pure.proof (STTfa.arr _a__var Pure.proof))))"
+    },
+    {
+      "name": "Pure.AppP",
+      "statement": "(STTfa.El (STTfa.arr Pure.proof (STTfa.arr Pure.proof Pure.proof)))"
+    },
+    {
+      "name": "Pure.Abst",
+      "statement": "(_a__var : STTfa.Set -> (STTfa.El (STTfa.arr (STTfa.arr _a__var Pure.proof) Pure.proof)))"
+    },
+    {
+      "name": "Pure.AbsP",
+      "statement": "(STTfa.El (STTfa.arr STTfa.prop (STTfa.arr (STTfa.arr Pure.proof Pure.proof) Pure.proof)))"
+    },
+    {
+      "name": "Pure.Hyp",
+      "statement": "(STTfa.El (STTfa.arr STTfa.prop Pure.proof))"
+    },
+    {
+      "name": "Pure.Oracle",
+      "statement": "(STTfa.El (STTfa.arr STTfa.prop Pure.proof))"
+    },
+    {
+      "name": "Pure.PClass",
+      "statement": "(_a__var : STTfa.Set -> (STTfa.El (STTfa.arr (STTfa.arr (Pure.itself _a__var) STTfa.prop) Pure.proof)))"
+    },
+    {
+      "name": "Pure.MinProof",
+      "statement": "(STTfa.El Pure.proof)"
+    },
+    {
+      "name": "Pure.sort_constraint",
+      "statement": "(_a__var : STTfa.Set -> (STTfa.El (STTfa.arr (Pure.itself _a__var) STTfa.prop)))"
+    },
+    {
+      "name": "Pure.sort_constraint_def",
+      "statement": "(_a__var : STTfa.Set -> (STTfa.Prf (Pure.eq STTfa.prop (Pure.sort_constraint _a__var (Pure.type _a__var)) (Pure.term (Pure.itself _a__var) (Pure.type _a__var)))))"
+    },
+    {
+      "name": "Pure.reflexive",
+      "statement": "(_a__var : STTfa.Set -> (x__var : (STTfa.El _a__var) -> (STTfa.Prf (Pure.eq _a__var x__var x__var))))"
+    },
+    {
+      "name": "Pure.symmetric",
+      "statement": "(_a__var : STTfa.Set -> (x__var : (STTfa.El _a__var) -> (y__var : (STTfa.El _a__var) -> (STTfa.Prf (STTfa.imp (Pure.eq _a__var x__var y__var) (Pure.eq _a__var y__var x__var))))))"
+    },
+    {
+      "name": "Pure.transitive",
+      "statement": "(_a__var : STTfa.Set -> (x__var : (STTfa.El _a__var) -> (y__var : (STTfa.El _a__var) -> (z__var : (STTfa.El _a__var) -> (STTfa.Prf (STTfa.imp (Pure.eq _a__var x__var y__var) (STTfa.imp (Pure.eq _a__var y__var z__var) (Pure.eq _a__var x__var z__var))))))))"
+    },
+    {
+      "name": "Pure.equal_intr",
+      "statement": "(A__var : (STTfa.El STTfa.prop) -> (B__var : (STTfa.El STTfa.prop) -> (STTfa.Prf (STTfa.imp (STTfa.imp A__var B__var) (STTfa.imp (STTfa.imp B__var A__var) (Pure.eq STTfa.prop A__var B__var))))))"
+    },
+    {
+      "name": "Pure.equal_elim",
+      "statement": "(A__var : (STTfa.El STTfa.prop) -> (B__var : (STTfa.El STTfa.prop) -> (STTfa.Prf (STTfa.imp (Pure.eq STTfa.prop A__var B__var) (STTfa.imp A__var B__var)))))"
+    },
+    {
+      "name": "Pure.abstract_rule",
+      "statement": "(_a__var : STTfa.Set -> (_b__var : STTfa.Set -> (f__var : (STTfa.El (STTfa.arr _a__var _b__var)) -> (g__var : (STTfa.El (STTfa.arr _a__var _b__var)) -> (STTfa.Prf (STTfa.imp (STTfa.all _a__var (x__var : (STTfa.El _a__var) => (Pure.eq _b__var (f__var x__var) (g__var x__var)))) (Pure.eq (STTfa.arr _a__var _b__var) f__var g__var)))))))"
+    },
+    {
+      "name": "Pure.combination",
+      "statement": "(_a__var : STTfa.Set -> (_b__var : STTfa.Set -> (f__var : (STTfa.El (STTfa.arr _a__var _b__var)) -> (g__var : (STTfa.El (STTfa.arr _a__var _b__var)) -> (x__var : (STTfa.El _a__var) -> (y__var : (STTfa.El _a__var) -> (STTfa.Prf (STTfa.imp (Pure.eq (STTfa.arr _a__var _b__var) f__var g__var) (STTfa.imp (Pure.eq _a__var x__var y__var) (Pure.eq _b__var (f__var x__var) (g__var y__var)))))))))))"
+    }
+  ],
+  "rules": [
+    {
+      "module": "STTfa",
+      "text": "[a, b] (STTfa.El (STTfa.arr a b)) --> ((STTfa.El a) -> (STTfa.El b))",
+      "type_checked": false
+    },
+    {
+      "module": "STTfa",
+      "text": "[a, b] (STTfa.Prf (STTfa.imp a b)) --> ((STTfa.Prf a) -> (STTfa.Prf b))",
+      "type_checked": false
+    },
+    {
+      "module": "STTfa",
+      "text": "[a, b] (STTfa.Prf (STTfa.all a b)) --> (x : (STTfa.El a) -> (STTfa.Prf (b x)))",
+      "type_checked": false
+    }
+  ]
+}

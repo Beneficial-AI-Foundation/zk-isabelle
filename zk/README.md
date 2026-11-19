@@ -115,3 +115,18 @@ constants and 8 axioms of Pure) and the 3 rules of STTfa.
 `verify.sh` confirms that the verifier rejects the receipt with a wrong
 image ID, a corrupted seal, a wrong theorem name, and a policy that leaves
 out the axiom `Pure.equal_elim`.
+
+## A second receipt, for the binding test
+
+`receipts/other/` holds a second real receipt from the same guest and the
+same three files, for another theorem of the demo file,
+`ZK_Demo_Demo.proof_208` (2,100 s of proving, 232,090 bytes).
+`lean/check-binding.sh` puts it in place of the committed receipt and
+confirms that `lake build` fails: the receipt is valid, but it is about
+the wrong theorem.
+
+Verified on its own (`--theorem ZK_Demo_Demo.proof_208`), it passes the
+receipt check, the policy and the theorem check, and is then rejected at
+the Lean translation: its statement contains `Pure.prop_const`, Isabelle's
+`PROP` marker for protected goals, which is outside the fragment the
+translator maps.
