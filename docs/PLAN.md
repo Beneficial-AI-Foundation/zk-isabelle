@@ -69,14 +69,17 @@ axiom isa_ZK_Demo_lemma : ∀ A B C : Prop, (A → B → C) → (A → B) → A 
 
 ## Trust base
 
-Because the proof is rechecked from the exported terms, the Isabelle kernel and the exporter's proof translation drop out of what must be trusted. This is a reading of the design, not something tested yet. What remains:
+Kontroli rechecks every proof from the exported terms, so the Isabelle kernel and the exporter's translation of proofs drop out of what must be trusted: a wrong proof term fails to type-check. What does not drop out is everything that fixes what the checked statement means. That remains trusted:
 
-- The Dedukti encoding of Isabelle's logic (the Pure and HOL preludes) is faithful.
-- The exporter gives each theorem the statement Isabelle actually proved.
-- Kontroli checks correctly, including its parser.
-- The zkVM and its verifier are sound, and the guest image ID matches the reviewed guest code.
-- The Dedukti to Lean statement translator preserves meaning.
-- Lean itself, with the axiom taken on trust as the price of skipping the Lean proof.
+| # | Trusted | Why it matters | Mitigation |
+| --- | --- | --- | --- |
+| 1 | The Dedukti encoding of Pure: the prelude and theory signature the exporter emits | It fixes what the constants and axioms mean. An extra or wrong axiom there would make false statements check. | The receipt commits to a hash of every checked file, so the verifier pins the prelude to one reviewed version. The guest also checks that the constants declared without a body equal a fixed allow-list. |
+| 2 | How the exporter states the theorem | Proofs are rechecked, statements are not: the exported Dedukti type must mean the original Isabelle statement. | Review the exported statement of each target theorem by hand. The receipt commits to its canonical form, so the reviewed text is the one that was checked. |
+| 3 | Kontroli, including its parser | A checker or parser bug could accept an ill-typed file. | Run the same code natively with `kocheck` first, and keep a deliberately broken fixture that must be rejected. |
+| 4 | The zkVM and its verifier | An unsound proof system or verifier could produce or accept a false receipt. | Pin the guest image ID and verify against it; build the guest reproducibly. |
+| 5 | The Lean statement translation and its binding to the receipt | The Lean axiom must mean the Dedukti statement, and it must be checked against this receipt and no other. | The binding step fails the build if the axiom or the receipt changes. Later, running the translator inside the guest moves the translation under the receipt. |
+
+Lean's own kernel is trusted as usual, and the axiom is taken on trust as the price of skipping the Lean proof. This analysis is a reading of the design, not something tested yet.
 
 ## Sources
 

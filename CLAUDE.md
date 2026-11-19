@@ -50,14 +50,17 @@ These follow the steps in `docs/PLAN.md`. Do them in order; each has a check tha
 
 ## Trust base
 
-Because the proof is rechecked from the exported terms, the Isabelle kernel and the exporter's proof translation drop out of what must be trusted (a reading of the design, not yet tested). What remains:
+See the table in `docs/PLAN.md` for reasons and mitigations.
 
-1. The Dedukti encoding of Isabelle's logic (the Pure and HOL preludes) is faithful.
-2. The exporter gives each theorem the statement Isabelle actually proved.
-3. Kontroli, including its parser, checks correctly.
-4. RISC Zero's proof system and verifier are sound, and the guest image ID matches the reviewed guest code.
-5. The Dedukti to Lean statement translation preserves meaning.
-6. Lean itself, with the axiom taken on trust.
+Kontroli rechecks every proof from the exported terms, so the Isabelle kernel and the exporter's translation of proofs drop out of what must be trusted. Everything that fixes what the checked statement means remains trusted:
+
+1. **The Dedukti encoding of Pure.** The prelude and theory signature the exporter emits fix what the constants and axioms mean; an extra or wrong axiom there breaks soundness. Mitigation: the receipt pins the prelude by hash, and the guest checks the constants without a body against a fixed allow-list.
+2. **How the exporter states the theorem.** The exported Dedukti statement must mean the original Isabelle statement. Mitigation: review it by hand; the receipt commits to its canonical form.
+3. **Kontroli, including its parser.** It must reject every ill-typed input. Mitigation: native `kocheck` runs and a broken fixture that must fail.
+4. **The zkVM and its verifier.** RISC Zero must be sound. Mitigation: verify against a pinned guest image ID.
+5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the binding step fails the build if either changes.
+
+Lean itself is trusted as usual, with the axiom taken on trust.
 
 ## Open risks
 
