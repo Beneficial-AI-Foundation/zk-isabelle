@@ -37,7 +37,7 @@ done
 # Check natively. kocheck warns about the three rewrite rules in STTfa.dk
 # because their pattern variables carry no type annotations, so it cannot
 # check that those rules preserve types. The prelude is trusted (see
-# docs/PLAN.md, trust item 1).
+# docs/archive/PLAN.md, trust item 1).
 (cd "$out" && kocheck "${files[@]}")
 echo "OK: kocheck accepts examples/pure/{$(IFS=,; echo "${files[*]}")}"
 

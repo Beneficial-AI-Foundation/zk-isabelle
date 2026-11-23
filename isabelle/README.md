@@ -1,7 +1,7 @@
 # Isabelle session
 
 `ZK_Demo` is a session based only on Pure, with one lemma, `imp_distrib`
-in `Demo.thy` (step 2 of `docs/PLAN.md`):
+in `Demo.thy` (step 2 of `docs/archive/PLAN.md`):
 
 ```
 (PROP A ⟹ PROP B ⟹ PROP C) ⟹ (PROP A ⟹ PROP B) ⟹ PROP A ⟹ PROP C

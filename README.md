@@ -70,7 +70,7 @@ Kontroli rechecks every proof from the exported terms, so the Isabelle kernel an
 4. **The zkVM and its verifier.** RISC Zero must be sound. Mitigation: verify against a pinned guest image ID. That ID is not yet reproducible across machines, because the guest is not built with RISC Zero's Docker build.
 5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the binding step fails the build if either changes.
 
-See [docs/PLAN.md](docs/PLAN.md) for the full plan, including what the receipt commits to and the unknowns to test first.
+See [docs/archive/PLAN.md](docs/archive/PLAN.md) for the full plan, including what the receipt commits to and the unknowns to test first.
 
 ## Components
 
@@ -81,7 +81,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan, including what the receipt c
 
 ## Status
 
-The first slice of [docs/PLAN.md](docs/PLAN.md) is done, on one lemma of a
+The first slice of [docs/archive/PLAN.md](docs/archive/PLAN.md) is done, on one lemma of a
 session whose parent is Pure:
 
 ```
@@ -99,7 +99,7 @@ imp_distrib: (PROP A ⟹ PROP B ⟹ PROP C) ⟹ (PROP A ⟹ PROP B) ⟹ PROP A �
 | 7. Demo | [lean/ZkIsabelle/Demo.lean](lean/ZkIsabelle/Demo.lean) | `lake build` | `#print axioms` lists only the Isabelle axiom and Lean's standard ones |
 
 Findings along the way are recorded under "Unknowns to test first" in
-[docs/PLAN.md](docs/PLAN.md). The next stage (a HOL lemma, an automatic
+[docs/archive/PLAN.md](docs/archive/PLAN.md). The next stage (a HOL lemma, an automatic
 statement translator, translation inside the guest) is listed there too.
 
 ## Reproduce

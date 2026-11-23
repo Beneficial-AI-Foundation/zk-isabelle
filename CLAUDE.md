@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code working on zk-isabelle. Read `README.md` for the idea and the flow diagram, and `docs/PLAN.md` for the full design: what the receipt commits to, how the Lean statement is bound to the receipt, the steps, and the unknowns to test first.
+Guidance for Claude Code working on zk-isabelle. Read `README.md` for the idea and the flow diagram, and `docs/archive/PLAN.md` for the full design: what the receipt commits to, how the Lean statement is bound to the receipt, the steps, and the unknowns to test first.
 
 ## Goal in one sentence
 
@@ -34,13 +34,13 @@ Notes:
 
 ## Milestones
 
-These follow the steps in `docs/PLAN.md`. Do them in order; each has a check that must pass before moving on. Keep each one small and commit when its check passes.
+These follow the steps in `docs/archive/PLAN.md`. Do them in order; each has a check that must pass before moving on. Keep each one small and commit when its check passes.
 
 1. **Export Pure.** Run the `isabelle_dedukti` export on Pure.
    Done when: Pure's `.dk` (about 60K) checks with `kocheck` natively.
 2. **Tiny session.** A session `ZK_Demo = Pure` with `options [export_theory,export_proofs,record_proofs=2]` and one lemma, `(A ⟹ B ⟹ C) ⟹ (A ⟹ B) ⟹ A ⟹ C`. Export it.
    Done when: its `.dk` checks natively, the lemma's constant is found in the output, and a deliberately broken copy is rejected. Keep both as test fixtures.
-3. **Kontroli as guest.** A RISC Zero guest (SP1 is the alternative) that reads the `.dk` text as private input, checks it sequentially with the `kontroli` library, and commits the public output described in `docs/PLAN.md`: hashes of every input file, the theorem's name and canonical type, and the constants declared without a body.
+3. **Kontroli as guest.** A RISC Zero guest (SP1 is the alternative) that reads the `.dk` text as private input, checks it sequentially with the `kontroli` library, and commits the public output described in `docs/archive/PLAN.md`: hashes of every input file, the theorem's name and canonical type, and the constants declared without a body.
    Done when: the guest runs in execute mode on Pure plus the demo, with its cycle count recorded, and fails on the broken fixture.
 4. **Real receipt.** Prove on a machine with enough memory.
    Done when: a receipt verifies locally, and proving time and receipt size are recorded.
@@ -53,7 +53,7 @@ These follow the steps in `docs/PLAN.md`. Do them in order; each has a check tha
 
 ## Trust base
 
-See the table in `docs/PLAN.md` for reasons and mitigations.
+See the table in `docs/archive/PLAN.md` for reasons and mitigations.
 
 Kontroli rechecks every proof from the exported terms, so the Isabelle kernel and the exporter's translation of proofs drop out of what must be trusted. Everything that fixes what the checked statement means remains trusted:
 

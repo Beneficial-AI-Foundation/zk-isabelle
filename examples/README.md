@@ -5,7 +5,7 @@ that `kocheck` accepts them. These are the files the zkVM guest checks.
 
 | Directory | Content | Made by |
 | --- | --- | --- |
-| `pure/` | `STTfa.dk` (the prelude that encodes Isabelle's logic) and `Pure.dk` | `export-pure.sh` (step 1 of `docs/PLAN.md`) |
+| `pure/` | `STTfa.dk` (the prelude that encodes Isabelle's logic) and `Pure.dk` | `export-pure.sh` (step 1 of `docs/archive/PLAN.md`) |
 | `demo/` | `ZK_Demo_Demo.dk`, the theory `Demo` of the session `ZK_Demo` in `isabelle/`, and `broken/ZK_Demo_Demo.dk`, the same file with the proof of `imp_distrib` broken | `export-demo.sh` (step 2) |
 
 ## Regenerate and check
@@ -50,7 +50,7 @@ The exporter also writes `session_Pure.dk`, which holds only
   `all`, and the definitions `El` and `Prf` with three rewrite rules.
   `kocheck` warns that the pattern variables of these rules carry no type
   annotations, so it does not check that the rules preserve types. The
-  prelude is trusted (trust item 1 in `docs/PLAN.md`).
+  prelude is trusted (trust item 1 in `docs/archive/PLAN.md`).
 - `Pure.dk`: 123 theorems, each written as `thm name : statement := proof.`,
   so `kocheck` type-checks every proof body.
 - Declarations without a body whose type is a proof (`Prf ...`): the eight

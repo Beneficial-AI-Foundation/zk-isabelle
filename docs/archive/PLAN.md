@@ -1,5 +1,7 @@
 # zk-isabelle: plan
 
+*Archived on 2026-11-20, when the first slice was done. The current plan is [../ROADMAP.md](../ROADMAP.md).*
+
 *Last updated 2026-11-19. Carried over from the planning document for this project.*
 
 We check an Isabelle proof inside a zkVM, translate only the theorem statement to Lean, and use it in Lean as an axiom backed by the zero-knowledge receipt, so the Lean proof never has to be regenerated. The smallest end-to-end slice is one lemma in a session whose parent is Pure, which fits a few-hour agent build if the exporter and the checker behave.
