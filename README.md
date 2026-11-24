@@ -19,7 +19,8 @@ in [docs/ROADMAP.md](docs/ROADMAP.md).
 **Now:** item 2, removing the demo from `main` and reorganising the
 directories. Then the rest of
 [S0](docs/ROADMAP.md#s0-setup): the theory dependency graph (item 3), the
-`docs/EMBEDDING_DECISIONS.md` skeleton (item 4), the move to
+`docs/EMBEDDING_DECISIONS.md` skeleton with the fix for non-empty type
+variables (item 4), the move to
 Isabelle2025-2 (item 5, which waits for Isabelle2025-2 to be installed)
 and CI (item 6).
 
