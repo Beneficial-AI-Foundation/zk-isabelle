@@ -1,0 +1,100 @@
+{
+  "arch": "RISCV64",
+  "pins": {
+    "isabelle": "Isabelle2025",
+    "l4v": "18e1416c52d92b861674c096f8b4a5a183c7c63f",
+    "manifest": "05d4186be77365d4f95f8ff845d23591874eb411",
+    "manifest_date": "2026-11-24"
+  },
+  "stages": {
+    "S1": {"title": "HOL up to Nat", "theories": ["HOL.Nat"]},
+    "S2": {"title": "HOL Main", "theories": ["HOL.Main"]},
+    "S3": {"title": "Word_Lib", "sessions": ["Word_Lib"]},
+    "S4": {"title": "l4v libraries", "sessions": ["Basics", "Eisbach_Tools", "ML_Utils", "Monads", "Lib"]},
+    "S5": {"title": "seL4 RISCV64 specifications", "sessions": ["ExecSpec", "ASpec"]},
+    "S6": {"title": "seL4 RISCV64 proofs", "sessions": ["AInvs", "Refine", "CRefine", "Access", "InfoFlow", "InfoFlowC"]}
+  },
+  "candidate_groups": [
+    {
+      "name": "Functional correctness",
+      "about": "The refinement proofs from the abstract specification down to the C code: the invariants (AInvs), abstract to executable (Refine), executable to C (CRefine).",
+      "sessions": ["AInvs", "BaseRefine", "Refine", "CBaseRefine", "CRefine"]
+    },
+    {
+      "name": "More correctness",
+      "about": "Further refinement proofs: the orphanage of the scheduler, the intermediate system-call proof, an AutoCorres test and the separation-kernel bisimulation.",
+      "sessions": ["RefineOrphanage", "CRefineSyscall", "AutoCorresCRefine", "Bisim"]
+    },
+    {
+      "name": "Security",
+      "about": "Integrity (Access) and confidentiality (InfoFlow, and InfoFlowC down to the C code).",
+      "sessions": ["Access", "InfoFlow", "InfoFlowCBase", "InfoFlowC"]
+    },
+    {
+      "name": "Binary verification",
+      "about": "The export of the C semantics to the graph language and the proof that the export refines them. The comparison with the binary runs in HOL4 (graph-refine), outside this pipeline.",
+      "sessions": ["SimplExport", "SimplExportAndRefine"]
+    },
+    {
+      "name": "Other specifications",
+      "about": "The take-grant model, the separation-logic abstract specification and the C specification.",
+      "sessions": ["TakeGrant", "ASepSpec", "CSpec"]
+    },
+    {
+      "name": "capDL",
+      "about": "The capability distribution language and its proofs.",
+      "sessions": ["DSpec", "DBaseRefine", "DRefine", "DPolicy", "SepDSpec", "DSpecProofs"]
+    }
+  ],
+  "broken_upstream": {
+    "AutoCorresCRefine": "AutoCorresTest imports Refine_C without its session name, so Isabelle looks for proof/crefine/autocorres-test/Refine_C.thy and fails"
+  },
+  "c_build": {
+    "about": "Theories and directories that only the seL4 C build creates. Where a theory file is missing, it enters the graph with the imports its generator writes and with no lines, since its size is known only after the C build.",
+    "theories": [
+      {
+        "path": "spec/machine/$L4V_ARCH/Kernel_Config",
+        "imports": ["Word_Lib.WordSetup"],
+        "source": "l4v spec/cspec/c/gen-config-thy.py at the l4v pin: theory Kernel_Config imports Word_Lib.WordSetup"
+      },
+      {
+        "path": "spec/cspec/c/build/$L4V_ARCH/generated/arch/object/structures_defs",
+        "imports": ["CSpec.KernelState_C"],
+        "source": "seL4 tools/bitfield_gen.py at the manifest's seL4 commit 78b0c34efe12ddfe6e7dd616e8538ce49ebf2890: NAME_defs imports KernelState_C of the cspec directory"
+      },
+      {
+        "path": "spec/cspec/c/build/$L4V_ARCH/generated/arch/object/structures_proofs",
+        "imports": ["CSpec.structures_defs"],
+        "source": "seL4 tools/bitfield_gen.py at the same commit: NAME_proofs imports NAME_defs"
+      },
+      {
+        "path": "spec/cspec/c/build/$L4V_ARCH/generated/arch/object/shared_types_defs",
+        "imports": ["CSpec.KernelState_C"],
+        "source": "seL4 tools/bitfield_gen.py at the same commit: NAME_defs imports KernelState_C of the cspec directory"
+      },
+      {
+        "path": "spec/cspec/c/build/$L4V_ARCH/generated/arch/object/shared_types_proofs",
+        "imports": ["CSpec.shared_types_defs"],
+        "source": "seL4 tools/bitfield_gen.py at the same commit: NAME_proofs imports NAME_defs"
+      }
+    ],
+    "directories": [
+      "spec/cspec/c/build/$L4V_ARCH/generated/arch/object",
+      "spec/cspec/c/build/$L4V_ARCH/generated/sel4"
+    ]
+  },
+  "isabelle_check": {
+    "about": "Stubs that check_isabelle.py writes into the scratch worktree so that Isabelle can load the session structure of every session. The C-build theories above are stubbed with the imports given there.",
+    "directories": [
+      "spec/cspec/c/build/$L4V_ARCH/generated/sel4"
+    ],
+    "files": [
+      "spec/cspec/c/build/$L4V_ARCH/kernel_all.c_pp",
+      "tools/c-parser/StrictC.grm.sig",
+      "tools/c-parser/StrictC.grm.sml",
+      "tools/c-parser/StrictC.lex.sml",
+      "spec/abstract/document/VERSION.tex",
+      "spec/abstract/document/git-root.tex"
+    ]
+  }
+}

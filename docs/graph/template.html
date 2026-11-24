@@ -1,0 +1,413 @@
+<title>seL4 Theory Graph</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column for the controls and tables, wide scrollable panes for the graphs. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1b2230; --muted: #5b6577; --line: #d9dee7; --accent: #2f5bd3;
+  --s1: #4f7bd9; --s2: #2f9e8f; --s3: #8a63d2; --s4: #c9822b; --s5: #d0577a; --s6: #4b5a72; --off: #c4cad5; --on-stage: #ffffff;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161d; --panel: #1a2029; --fg: #e4e8ef; --muted: #9aa4b5; --line: #2c3442; --accent: #7fa2ff;
+  --s1: #7ea3f0; --s2: #4fc2b1; --s3: #ae8ef0; --s4: #e3a55a; --s5: #ef84a3; --s6: #9fb0cb; --off: #3b4352; --on-stage: #10141a;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161d; --panel: #1a2029; --fg: #e4e8ef; --muted: #9aa4b5; --line: #2c3442; --accent: #7fa2ff;
+  --s1: #7ea3f0; --s2: #4fc2b1; --s3: #ae8ef0; --s4: #e3a55a; --s5: #ef84a3; --s6: #9fb0cb; --off: #3b4352; --on-stage: #10141a;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: 30px; } h2 { font-size: 20px; } h3 { font-size: 16px; }
+p { margin: 0; max-width: 70ch; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+header { display: grid; gap: 8px; }
+.source { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+section { display: grid; gap: 12px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.group { display: grid; gap: 6px; align-content: start; }
+.group p { font-size: 13px; }
+.cand { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: baseline; padding: 3px 0; }
+.cand label { font-family: var(--font-mono); font-size: 13px; cursor: pointer; }
+.cand .delta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.cand.off label { color: var(--muted); text-decoration: line-through; cursor: not-allowed; }
+input[type=checkbox] { accent-color: var(--accent); }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.reset { font: inherit; font-size: 13px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); cursor: pointer; }
+button.reset:hover { border-color: var(--accent); }
+.tablebox { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-head); font-weight: 500; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+td.num, th.num { text-align: right; }
+tfoot td { font-weight: 600; border-bottom: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12.5px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.graphbox { overflow: auto; max-height: 76vh; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+svg text { font-family: var(--font-mono); }
+.node rect { stroke-width: 1.2; }
+.node { cursor: pointer; }
+.node:focus { outline: none; }
+.node:focus-visible rect, .node.sel rect { stroke: var(--fg); stroke-width: 2.4; }
+.edge { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.edge.hot { stroke: var(--accent); stroke-width: 1.8; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); }
+select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toolbar label { font-size: 13.5px; }
+input[type=search] { font: inherit; font-family: var(--font-mono); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); width: min(420px, 100%); }
+.detail { display: grid; gap: 14px; }
+.kv { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; }
+.kv b { font-family: var(--font-mono); font-weight: 500; }
+.tag { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.notes { display: grid; gap: 6px; font-size: 13.5px; padding-left: 20px; margin: 0; }
+.notes li { max-width: 80ch; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.list { font-family: var(--font-mono); font-size: 12.5px; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.list div { white-space: nowrap; }
+a.th { color: var(--accent); cursor: pointer; text-decoration: none; }
+a.th:hover, a.th:focus-visible { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) { .edge, .node rect { transition: stroke 120ms ease, opacity 120ms ease; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>seL4 theory graph</h1>
+  <p>Every Isabelle theory on the path from HOL to the seL4 proofs for RISCV64, grouped into the stages of the zk-isabelle roadmap. A theory is <b>needed</b> when a chosen S6 session imports it, directly or through other theories.</p>
+  <div class="source" id="source"></div>
+</header>
+
+<section>
+  <h2>Stage S6: which proof sessions?</h2>
+  <p class="muted">The ticked sessions are the roadmap's choice. Tick or untick a session to see what changes. Beside an unticked session is what it would add to S1 to S5 and the ticked sessions; beside a ticked one, what it needs beyond S1 to S5.</p>
+  <div class="toolbar"><button class="reset" id="reset" type="button">Back to the roadmap's choice</button></div>
+  <div class="groups" id="groups"></div>
+</section>
+
+<section>
+  <h2>Theories per stage</h2>
+  <div class="panel tablebox"><table id="stages"></table></div>
+</section>
+
+<section>
+  <h2>Sessions</h2>
+  <p class="muted">An arrow points from a session to a session it imports theories from, directly or through sessions left out by the filter, with redundant arrows removed. The colour gives the stage of most of its theories; grey means none of its theories are needed. Select a session to see its theories.</p>
+  <div class="toolbar">
+    <label for="stageFilter">Show the sessions with theories in</label>
+    <select id="stageFilter"></select>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="graphbox" id="sessionGraph"></div>
+</section>
+
+<section id="detailSec">
+  <h2 id="detailTitle">Session</h2>
+  <div class="detail panel" id="detail"></div>
+</section>
+
+<section>
+  <h2>Find a theory</h2>
+  <div class="toolbar">
+    <input type="search" id="q" list="theoryNames" placeholder="for example Word_Lib.Word_64" aria-label="Theory name">
+    <datalist id="theoryNames"></datalist>
+  </div>
+  <div class="panel" id="theoryInfo"><p class="muted">Type a theory name to see what it imports, what imports it, and how much of each stage it pulls in.</p></div>
+</section>
+
+<section>
+  <h2>How this graph was made</h2>
+  <ul class="notes" id="notes"></ul>
+</section>
+</div>
+
+<script>
+const DATA = /*DATA*/;
+const STAGES = ["S1","S2","S3","S4","S5","S6"];
+const STAGE_NAME = Object.fromEntries(STAGES.map(s => [s, DATA.stages[s].title]));
+STAGE_NAME[""] = "Only in other candidates";
+const T = DATA.theories, N = T.length;
+const sess = Object.fromEntries(DATA.sessions.map(s => [s.name, s]));
+const byName = new Map(T.map((t,i) => [t[0], i]));
+const imp = T.map(t => t[5]);
+const users = Array.from({length:N}, () => []);
+imp.forEach((xs,i) => xs.forEach(j => users[j].push(i)));
+const stageColor = s => s ? `var(--${s.toLowerCase()})` : "var(--off)";
+const fmt = n => n.toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function closure(roots) {
+  const seen = new Uint8Array(N), st = [...roots];
+  while (st.length) { const x = st.pop(); if (seen[x]) continue; seen[x] = 1; for (const y of imp[x]) if (!seen[y]) st.push(y); }
+  return seen;
+}
+const count = m => { let c = 0; for (let i=0;i<N;i++) c += m[i]; return c; };
+const lines = m => { let c = 0; for (let i=0;i<N;i++) if (m[i]) c += T[i][3]; return c; };
+
+const or = (a, b) => { const m = new Uint8Array(N); for (let i=0;i<N;i++) m[i] = a[i] | b[i]; return m; };
+const beyond = (m, b) => { let c = 0, l = 0; for (let i=0;i<N;i++) if (m[i] && !b[i]) { c++; l += T[i][3]; } return [c, l]; };
+// S1 to S5 come first whatever S6 is: the baseline for what a candidate adds.
+const BASE = closure(STAGES.slice(0, 5).flatMap(s => DATA.stages[s].roots));
+const OWN = Object.fromEntries(Object.entries(DATA.candidates).map(([n, c]) => [n, closure(c.roots)]));
+
+let selected = new Set(DATA.chosen);
+let needed = null;
+function rootsFor(sel) { const r = []; for (const c of sel) r.push(...(DATA.candidates[c]?.roots || [])); return r; }
+function recompute() { needed = closure(rootsFor(selected)); }
+
+// ---------- source line
+const src = DATA.source;
+document.getElementById("source").innerHTML =
+  `<span>${esc(src.isabelle)}</span><span>l4v ${esc(src.l4v.slice(0, 9))}</span><span>manifest of ${esc(src.manifest_date)}</span><span>L4V_ARCH=${esc(src.arch)}</span><span>${fmt(N)} theories</span>`;
+
+// ---------- S6 choice
+function renderGroups() {
+  const have = or(BASE, needed);
+  const html = DATA.groups.map(g => {
+    const rows = g.sessions.map(n => {
+      const c = DATA.candidates[n], ok = c.status === "available";
+      let delta;
+      if (c.status === "unavailable") delta = `no ${esc(src.arch)} version`;
+      else if (c.status === "broken") delta = "does not load upstream";
+      else if (selected.has(n)) {
+        const [d, dl] = beyond(OWN[n], BASE);
+        delta = `chosen: ${fmt(d)} theories, ${fmt(dl)} lines`;
+      } else {
+        const [d, dl] = beyond(OWN[n], have);
+        delta = d ? `+${fmt(d)} theories, +${fmt(dl)} lines` : "nothing new";
+      }
+      return `<div class="cand ${ok ? "" : "off"}" title="${esc(c.reason)}"><input type="checkbox" id="c-${n}" data-s="${n}" ${selected.has(n) ? "checked" : ""} ${ok ? "" : "disabled"}><label for="c-${n}">${n}</label><span class="delta">${delta}</span></div>`;
+    }).join("");
+    return `<div class="panel group"><h3>${esc(g.name)}</h3><p class="muted">${esc(g.about)}</p>${rows}</div>`;
+  }).join("");
+  const box = document.getElementById("groups");
+  box.innerHTML = html;
+  box.querySelectorAll("input[type=checkbox]").forEach(cb => cb.addEventListener("change", e => {
+    const n = e.target.dataset.s; e.target.checked ? selected.add(n) : selected.delete(n); refresh();
+  }));
+}
+document.getElementById("reset").addEventListener("click", () => { selected = new Set(DATA.chosen); refresh(); });
+
+// ---------- stage table
+function renderStages() {
+  const rows = [...STAGES, ""].map(st => {
+    let on = 0, l = 0, need = 0; const ss = new Set();
+    for (let i=0;i<N;i++) if (T[i][2] === st) { on++; l += T[i][3]; if (needed[i]) { need++; ss.add(T[i][1]); } }
+    return {st, on, l, need, ss: [...ss].sort()};
+  });
+  const tot = rows.reduce((a,r) => ({on:a.on+r.on, l:a.l+r.l, need:a.need+r.need}), {on:0,l:0,need:0});
+  document.getElementById("stages").innerHTML =
+    `<thead><tr><th>Stage</th><th class="num">Theories</th><th class="num">Lines</th><th class="num">Needed</th><th>Sessions with needed theories</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td><span class="chip"><span class="dot" style="background:${stageColor(r.st)}"></span>${r.st ? r.st + " " : ""}${esc(STAGE_NAME[r.st])}</span></td><td class="num">${fmt(r.on)}</td><td class="num">${fmt(r.l)}</td><td class="num">${fmt(r.need)}</td><td class="mono">${r.ss.join(", ") || "<span class='muted'>none</span>"}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td>Total</td><td class="num">${fmt(tot.on)}</td><td class="num">${fmt(tot.l)}</td><td class="num">${fmt(tot.need)}</td><td></td></tr></tfoot>`;
+}
+
+// ---------- layered DAG layout (edges point from a node to what it imports)
+function layout(nodes, edges, opt) {
+  const idx = new Map(nodes.map((n,i) => [n.id, i]));
+  const out = nodes.map(() => []), inn = nodes.map(() => []);
+  for (const [a,b] of edges) { const i = idx.get(a), j = idx.get(b); if (i === undefined || j === undefined) continue; out[i].push(j); inn[j].push(i); }
+  const layer = new Array(nodes.length).fill(-1);
+  const depth = i => { if (layer[i] >= 0) return layer[i]; layer[i] = 0; let d = 0; for (const j of out[i]) d = Math.max(d, depth(j) + 1); return layer[i] = d; };
+  nodes.forEach((_,i) => depth(i));
+  const L = Math.max(0, ...layer) + 1, rows = Array.from({length:L}, () => []);
+  nodes.forEach((_,i) => rows[L - 1 - layer[i]].push(i));
+  const pos = new Array(nodes.length).fill(0);
+  rows.forEach(r => r.forEach((i,k) => pos[i] = k));
+  for (let pass = 0; pass < 6; pass++) {
+    const order = pass % 2 ? [...rows.keys()] : [...rows.keys()].reverse();
+    for (const li of order) {
+      const r = rows[li];
+      const bc = i => { const nb = pass % 2 ? inn[i] : out[i]; return nb.length ? nb.reduce((a,j) => a + pos[j], 0) / nb.length : pos[i]; };
+      r.sort((a,b) => bc(a) - bc(b)); r.forEach((i,k) => pos[i] = k);
+    }
+  }
+  const W = opt.w, H = opt.h, gx = opt.gx, gy = opt.gy;
+  const widest = Math.max(1, ...rows.map(r => r.length));
+  const width = widest * (W + gx) + gx, height = L * (H + gy) + gy;
+  const xy = nodes.map(() => [0,0]);
+  rows.forEach((r, li) => { const off = (width - r.length * (W + gx) + gx) / 2; r.forEach((i,k) => { xy[i] = [off + k * (W + gx), gy + li * (H + gy)]; }); });
+  return {xy, width, height, out};
+}
+
+function drawGraph(el, nodes, edges, opt) {
+  const g = layout(nodes, edges, opt);
+  const W = opt.w, H = opt.h;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}" role="img" aria-label="${esc(opt.label)}">`;
+  nodes.forEach((n,i) => g.out[i].forEach(j => {
+    const [x1,y1] = g.xy[i], [x2,y2] = g.xy[j];
+    const ax = x1 + W/2, ay = y1 + H, bx = x2 + W/2, by = y2, my = (ay + by) / 2;
+    s += `<path class="edge" data-a="${i}" data-b="${j}" d="M${ax},${ay} C${ax},${my} ${bx},${my} ${bx},${by}"/>`;
+  }));
+  nodes.forEach((n,i) => {
+    const [x,y] = g.xy[i];
+    s += `<g class="node" tabindex="0" data-i="${i}" role="button" aria-label="${esc(n.title)}">` +
+      `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="5" style="fill:${n.fill};stroke:${n.stroke}" opacity="${n.dim ? 0.6 : 1}"${n.dash ? ' stroke-dasharray="4 3"' : ""}></rect>` +
+      `<text x="${x + 8}" y="${y + (n.sub ? H/2 - 2 : H/2 + 4)}" font-size="${opt.fs}" style="fill:${n.ink}">${esc(n.label)}</text>` +
+      (n.sub ? `<text x="${x + 8}" y="${y + H/2 + 12}" font-size="${opt.fs - 2}" style="fill:${n.ink}" opacity="0.85">${esc(n.sub)}</text>` : "") +
+      `<title>${esc(n.title)}</title></g>`;
+  });
+  s += `</svg>`;
+  el.innerHTML = s;
+  const svg = el.querySelector("svg");
+  const hot = i => svg.querySelectorAll(".edge").forEach(e => e.classList.toggle("hot", +e.dataset.a === i || +e.dataset.b === i));
+  svg.querySelectorAll(".node").forEach(nd => {
+    const i = +nd.dataset.i;
+    nd.addEventListener("mouseenter", () => hot(i));
+    nd.addEventListener("focus", () => hot(i));
+    nd.addEventListener("click", () => opt.onPick(nodes[i]));
+    nd.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opt.onPick(nodes[i]); } });
+  });
+  return svg;
+}
+
+// ---------- session graph
+function sessionStats() {
+  const st = {};
+  for (let i=0;i<N;i++) {
+    const s = T[i][1]; st[s] ??= {n:0, need:0, l:0, stages:{}};
+    st[s].n++; st[s].l += T[i][3]; if (needed[i]) st[s].need++;
+    if (T[i][2]) st[s].stages[T[i][2]] = (st[s].stages[T[i][2]] || 0) + 1;
+  }
+  for (const k in st) {
+    const e = Object.entries(st[k].stages).sort((a,b) => b[1] - a[1] || STAGES.indexOf(a[0]) - STAGES.indexOf(b[0]));
+    st[k].stage = e.length ? e[0][0] : "";
+  }
+  return st;
+}
+// Session-level imports, then the arrows among the visible sessions: a to b
+// when a reaches b through any sessions, unless it reaches b through
+// another visible session.
+const ADJ = new Map();
+for (let i=0;i<N;i++) for (const j of imp[i]) { const a = T[i][1], b = T[j][1]; if (a !== b) { ADJ.has(a) || ADJ.set(a, new Set()); ADJ.get(a).add(b); } }
+function sessionEdges(visible) {
+  const vis = new Set(visible);
+  const reachVisible = a => {
+    const seen = new Set(), out = new Set(), st = [...(ADJ.get(a) || [])];
+    while (st.length) { const x = st.pop(); if (seen.has(x)) continue; seen.add(x); if (vis.has(x) && x !== a) out.add(x); for (const y of (ADJ.get(x) || [])) st.push(y); }
+    return out;
+  };
+  const R = new Map(visible.map(a => [a, reachVisible(a)]));
+  const edges = [];
+  for (const a of visible) for (const b of R.get(a)) {
+    let redundant = false;
+    for (const c of R.get(a)) if (c !== b && R.get(c).has(b)) { redundant = true; break; }
+    if (!redundant) edges.push([a, b]);
+  }
+  return edges;
+}
+let currentSession = "AInvs", currentTheory = null, stats = null;
+const filterBox = document.getElementById("stageFilter");
+filterBox.innerHTML = `<option value="all">every stage</option>` +
+  [...STAGES, ""].map(s => `<option value="${s || "none"}">${s ? s + " " : ""}${esc(STAGE_NAME[s])}</option>`).join("");
+filterBox.addEventListener("change", () => renderSessionGraph());
+function renderSessionGraph() {
+  stats = sessionStats();
+  const f = filterBox.value, want = f === "none" ? "" : f;
+  const names = Object.keys(stats).sort().filter(n => f === "all" || T.some(t => t[1] === n && t[2] === want));
+  const nodes = names.map(n => {
+    const s = stats[n], dim = s.need === 0;
+    return {id:n, label:n, sub:`${s.need} of ${s.n} needed`, title:`${n}: ${s.need} of ${s.n} theories needed`,
+      fill: dim ? "var(--panel)" : stageColor(s.stage), stroke: dim ? "var(--off)" : stageColor(s.stage), ink: dim ? "var(--muted)" : "var(--on-stage)", dim};
+  });
+  drawGraph(document.getElementById("sessionGraph"), nodes, sessionEdges(names),
+    {w:160, h:40, gx:16, gy:44, fs:12, label:"Session dependency graph", onPick: n => showSession(n.id, true)});
+  markSelected();
+}
+function markSelected() {
+  document.querySelectorAll("#sessionGraph .node").forEach(nd => nd.classList.toggle("sel", nd.getAttribute("aria-label").startsWith(currentSession + ":")));
+}
+document.getElementById("legend").innerHTML = STAGES.map(s => `<span class="chip"><span class="dot" style="background:${stageColor(s)}"></span>${s} ${esc(STAGE_NAME[s])}</span>`).join("") +
+  `<span class="chip"><span class="dot" style="background:var(--off)"></span>none needed</span>`;
+
+// ---------- session detail
+const STATUS = {available: "", unavailable: "no RISCV64 version", broken: "does not load upstream"};
+function showSession(name, scroll) {
+  currentSession = name; markSelected();
+  const ids = []; for (let i=0;i<N;i++) if (T[i][1] === name) ids.push(i);
+  const s = sess[name] || {};
+  const st = stats[name] || {n:0, need:0, l:0};
+  const inside = new Set(ids);
+  const ext = new Map(), extUsers = new Map();
+  for (const i of ids) for (const j of imp[i]) if (!inside.has(j)) ext.set(T[j][1], (ext.get(T[j][1]) || 0) + 1);
+  for (const i of ids) for (const j of users[i]) if (!inside.has(j)) extUsers.set(T[j][1], (extUsers.get(T[j][1]) || 0) + 1);
+  const list = m => [...m].sort((a,b) => b[1] - a[1]).map(([k,v]) => `<div>${esc(k)} <span class="muted">(${v})</span></div>`).join("") || "<span class='muted'>no other session</span>";
+  document.getElementById("detailTitle").textContent = `Session ${name}`;
+  const box = document.getElementById("detail");
+  box.innerHTML =
+    `<div class="kv"><span>Theories <b>${st.n}</b></span><span>Needed <b>${st.need}</b></span><span>Lines <b>${fmt(st.l)}</b></span>` +
+    `<span>Defined in <b>${esc(s.root_file || "?")}</b></span>${STATUS[s.status] ? `<span class="tag" title="${esc(s.reason)}">${STATUS[s.status]}</span>` : ""}</div>` +
+    `<div class="cols"><div><h3>Imports theories from</h3><div class="list">${list(ext)}</div></div>` +
+    `<div><h3>Imported by</h3><div class="list">${list(extUsers)}</div></div></div>` +
+    `<div><h3>Theories, foundations at the bottom</h3><p class="muted" style="font-size:13px">Grey theories are not needed by the current choice. Dashed outlines are generated files: the design spec, or placeholders for the C build.</p></div>` +
+    `<div class="graphbox" id="theoryGraph"></div>`;
+  const nodes = ids.map(i => {
+    const t = T[i], dim = !needed[i];
+    return {id:i, label:t[0].slice(name.length + 1), sub:`${fmt(t[3])} lines${t[4] ? ", " + t[4] : ""}`, title:`${t[0]} (${fmt(t[3])} lines)${t[4] ? ", generated: " + t[4] : ""}`,
+      fill: dim ? "var(--panel)" : stageColor(t[2]), stroke: dim ? "var(--off)" : stageColor(t[2]), ink: dim ? "var(--muted)" : "var(--on-stage)", dim, dash: !!t[4], theory:i};
+  });
+  const edges = []; for (const i of ids) for (const j of imp[i]) if (inside.has(j)) edges.push([i, j]);
+  drawGraph(document.getElementById("theoryGraph"), nodes, edges,
+    {w:200, h:38, gx:12, gy:34, fs:11.5, label:`Theories of ${name}`, onPick: n => showTheory(n.theory, true)});
+  if (scroll) document.getElementById("detailSec").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+}
+
+// ---------- theory search
+document.getElementById("theoryNames").innerHTML = T.map(t => `<option value="${esc(t[0])}">`).join("");
+function showTheory(i, scroll) {
+  currentTheory = i;
+  const t = T[i]; const m = closure([i]);
+  const per = {}; for (let k=0;k<N;k++) if (m[k]) { per[T[k][2]] ??= [0,0]; per[T[k][2]][0]++; per[T[k][2]][1] += T[k][3]; }
+  const allUsers = new Uint8Array(N); const st = [i];
+  while (st.length) { const x = st.pop(); for (const y of users[x]) if (!allUsers[y]) { allUsers[y] = 1; st.push(y); } }
+  const link = j => `<div><a class="th" tabindex="0" data-t="${j}">${esc(T[j][0])}</a></div>`;
+  const cols = [...STAGES, ""];
+  document.getElementById("q").value = t[0];
+  const box = document.getElementById("theoryInfo");
+  box.innerHTML =
+    `<div class="detail"><div class="kv"><span><b>${esc(t[0])}</b></span><span>Stage <b>${t[2] || "none"}</b></span><span>Lines <b>${fmt(t[3])}</b></span>` +
+    `<span>${needed[i] ? "Needed by the current choice" : "Not needed by the current choice"}</span>${t[4] ? `<span class="tag">generated: ${esc(t[4])}</span>` : ""}<span class="muted mono">${esc(t[6])}</span></div>` +
+    `<div class="tablebox"><table><thead><tr><th>Its import closure</th>${cols.map(s => `<th class="num">${s || "Other"}</th>`).join("")}<th class="num">Total</th></tr></thead><tbody>` +
+    `<tr><td>Theories</td>${cols.map(s => `<td class="num">${fmt((per[s]||[0])[0])}</td>`).join("")}<td class="num">${fmt(count(m))}</td></tr>` +
+    `<tr><td>Lines</td>${cols.map(s => `<td class="num">${fmt((per[s]||[0,0])[1])}</td>`).join("")}<td class="num">${fmt(lines(m))}</td></tr></tbody></table></div>` +
+    `<div class="cols"><div><h3>Imports (${imp[i].length})</h3><div class="list">${imp[i].map(link).join("") || "<span class='muted'>only Pure</span>"}</div></div>` +
+    `<div><h3>Imported by (${users[i].length} directly, ${count(allUsers)} in all)</h3><div class="list">${users[i].map(link).join("") || "<span class='muted'>nothing</span>"}</div></div></div></div>`;
+  box.querySelectorAll("a.th").forEach(a => {
+    const go = () => showTheory(+a.dataset.t, false);
+    a.addEventListener("click", go);
+    a.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  });
+  if (scroll) box.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center"});
+}
+document.getElementById("q").addEventListener("change", e => { const i = byName.get(e.target.value.trim()); if (i !== undefined) showTheory(i, false); });
+
+// ---------- notes
+const gen = {}; T.forEach(t => { if (t[4]) gen[t[4]] = (gen[t[4]] || 0) + 1; });
+const cands = Object.entries(DATA.candidates);
+const named = st => cands.filter(([,c]) => c.status === st).map(([n]) => n);
+const code = s => `<span class="mono">${esc(s)}</span>`;
+document.getElementById("notes").innerHTML = [
+  `Made from the ROOT files of ${esc(src.isabelle)} and of l4v at commit ${code(src.l4v.slice(0, 9))}, the commit seL4's verification manifest pinned on ${esc(src.manifest_date)}, with ${code("L4V_ARCH=" + src.arch)}. Each import in a theory's header is resolved in Isabelle's order: a path, a name qualified by its session, a global theory such as ${code("Main")}, a theory in the importing session's directories, then a file next to the importing theory. Theories listed only under a build condition (quick-and-dirty builds) are left out.`,
+  `A theory's stage is the first stage whose root theories import it: S1 is the closure of ${code("HOL.Nat")}, S2 of ${code("HOL.Main")}, S3 of the session ${code("Word_Lib")}, S4 of ${code("Basics")}, ${code("Eisbach_Tools")}, ${code("ML_Utils")}, ${code("Monads")} and ${code("Lib")}, S5 of ${code("ExecSpec")} and ${code("ASpec")}, and S6 of the chosen proof sessions. A theory is needed when it is in the closure of the chosen S6 sessions.`,
+  `${gen["design spec"] || 0} theories of the executable specification are generated from seL4's Haskell model by l4v's own translator (${code("make design")}); the graph reads the generated files.`,
+  `${gen["C build"] || 0} theories come from the seL4 C build (${code("Kernel_Config")} and the bitfield theories of ${code("CSpec")}). They appear with the imports their generators write and with no lines, since their size is known only after that build; line totals leave them out.`,
+  `Candidates with no ${esc(src.arch)} version: ${named("unavailable").join(", ") || "none"}. Candidates that do not load in Isabelle at this commit: ${named("broken").map(n => `${n} (${esc(DATA.candidates[n].reason)})`).join("; ") || "none"}.`,
+  `Each theory belongs to the session whose directories hold its file. The graph is checked against Isabelle itself, without building anything: ${code("isabelle build -n -l")} lists every theory of the graph under a consistent session, and Isabelle's dependency computation (${code("Sessions.deps")}) gives every theory the same name and the same direct imports. Line counts include comments and blank lines.`,
+].map(x => `<li>${x}</li>`).join("");
+
+function refresh() {
+  recompute(); renderGroups(); renderStages(); renderSessionGraph(); showSession(currentSession, false);
+  if (currentTheory !== null) showTheory(currentTheory, false);
+}
+refresh();
+showTheory(byName.get("AInvs.AInvs") ?? 0, false);
+</script>

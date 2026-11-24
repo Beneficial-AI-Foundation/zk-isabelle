@@ -22,13 +22,15 @@ Install these on the machine before starting. Check each with the command shown.
 | `kocheck` (`cargo install kocheck`) | Native Dedukti checker, used before the zkVM | `kocheck --help` |
 | RISC Zero via `rzup` | zkVM toolchain and `cargo risczero` | `cargo risczero --version` |
 | Lean 4 via `elan` | Lean side and Lake | `lake --version` |
+| Python 3, `cpp` and `rsync` | The theory graph in `docs/graph/` (Python standard library only; `cpp` and `rsync` for l4v's design-spec translator) | `python3 --version`, `cpp --version`, `rsync --version` |
+| A clone of [l4v](https://github.com/seL4/l4v) | The theory graph reads it at the commit pinned in `docs/graph/config.json` | `git -C <l4v> cat-file -e <pin>` |
 
 Notes:
 
 - `isabelle_dedukti` targets Isabelle2025. Use the exact Isabelle version its README names, and follow its README for registering the component and for the export commands.
 - The `kontroli` crate on crates.io (0.4.0) is the library only, and it is `#![no_std]`, which is a good sign for running it as a zkVM guest. The `kocheck` binary is a separate crate.
 - The kontroli-rs repository ships `examples/pure.dk`, which can be the first guest input before our own export works.
-- Versions in use (2026-11-19): Isabelle2025, `isabelle_dedukti` at `925d138`, `kocheck` 0.4.2 (`kontroli` 0.4.0), RISC Zero 3.1.0 (`rzup install`; crates `risc0-zkvm` 3.1.0 and `risc0-build` 3.0.7), Lean 4.28.0.
+- Versions in use (2026-11-19): Isabelle2025, `isabelle_dedukti` at `925d138`, `kocheck` 0.4.2 (`kontroli` 0.4.0), RISC Zero 3.1.0 (`rzup install`; crates `risc0-zkvm` 3.1.0 and `risc0-build` 3.0.7), Lean 4.28.0. l4v is pinned at `18e1416c5`, the commit seL4's verification manifest named on 2026-11-24 (`docs/graph/config.json`).
 - `kocheck` does not accept the exporter's files as they are: `dedukti/normalise.sh` drops `#REQUIRE` lines and each module's own name prefix. The guest checks the normalised files.
 - The exporter exits with status 0 even when it fails on a proof (for example one with `sorry`) and then leaves the theorem out, so always check that the target theorem is present.
 
@@ -64,5 +66,5 @@ The risks of the seL4 stages are in `docs/ROADMAP.md`.
 ## Repository conventions
 
 - Default branch: `main`.
-- Layout: `isabelle/` (the Isabelle sessions to export, from item 7), `dedukti/` (the Pure export, its broken copy and the export scripts), `zk/` (RISC Zero guest, host, verifier and policy), `lean/` (Lake project, a skeleton until item 12), `docs/` (`ROADMAP.md`, `plans/`, `archive/`).
-- The check scripts on `main` are `dedukti/export-pure.sh`, `zk/execute.sh` (which also runs the checker tests) and `(cd lean && lake build)`; run the ones a change touches before committing. The first slice's scripts are on the branch `demo`, listed in `docs/archive/first-slice.md`.
+- Layout: `isabelle/` (the Isabelle sessions to export, from item 7), `dedukti/` (the Pure export, its broken copy and the export scripts), `zk/` (RISC Zero guest, host, verifier and policy), `lean/` (Lake project, a skeleton until item 12), `docs/` (`ROADMAP.md`, `plans/`, `graph/`, `archive/`).
+- The check scripts on `main` are `dedukti/export-pure.sh`, `zk/execute.sh` (which also runs the checker tests), `(cd lean && lake build)` and `docs/graph/build.sh <l4v clone> --check-isabelle`; run the ones a change touches before committing. The first slice's scripts are on the branch `demo`, listed in `docs/archive/first-slice.md`.
