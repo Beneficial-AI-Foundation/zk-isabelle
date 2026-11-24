@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Milestone 1 check: export Pure to Dedukti with isabelle_dedukti, normalise
-# the files for kocheck, write them to examples/pure/, and check them with
-# kocheck. Then confirm that kocheck rejects a copy with one proof broken.
+# Export Pure to Dedukti with isabelle_dedukti, normalise the files for
+# kocheck, write them to examples/pure/, and check them with kocheck. Then
+# write the negative fixture examples/pure/broken/Pure.dk, a copy with one
+# proof broken, and confirm that kocheck rejects it.
 #
 # Requires Isabelle2025 with the isabelle_dedukti component registered, and
 # kocheck on the PATH (see CLAUDE.md).
@@ -41,18 +42,22 @@ done
 (cd "$out" && kocheck "${files[@]}")
 echo "OK: kocheck accepts examples/pure/{$(IFS=,; echo "${files[*]}")}"
 
-# Negative check: replace the proof of protectD with a proof of a different
-# statement. kocheck must reject the file.
-mkdir "$tmp/broken"
-cp "$out/STTfa.dk" "$tmp/broken/"
+# Negative fixture: replace the proof of protectD with a proof of a
+# different statement and write the result to examples/pure/broken/Pure.dk,
+# which the checker tests and zk/execute.sh use. kocheck must reject it.
+# kocheck derives module names from file names, so the check runs on copies
+# that sit side by side in a temporary directory.
 good_proof=':= equal_elim (prop_const A__var) A__var (prop_def A__var).'
 bad_proof=':= reflexive STTfa.prop A__var.'
 grep -qF "thm protectD (A__var : STTfa.El STTfa.prop) : STTfa.Prf (STTfa.imp (prop_const A__var) A__var) $good_proof" "$out/Pure.dk"
-sed "/^thm protectD /s/$good_proof/$bad_proof/" "$out/Pure.dk" > "$tmp/broken/Pure.dk"
-if cmp -s "$out/Pure.dk" "$tmp/broken/Pure.dk"; then
+mkdir -p "$out/broken"
+sed "/^thm protectD /s/$good_proof/$bad_proof/" "$out/Pure.dk" > "$out/broken/Pure.dk"
+if cmp -s "$out/Pure.dk" "$out/broken/Pure.dk"; then
   echo "FAIL: could not break the proof of protectD" >&2
   exit 1
 fi
+mkdir "$tmp/broken"
+cp "$out/STTfa.dk" "$out/broken/Pure.dk" "$tmp/broken/"
 if (cd "$tmp/broken" && kocheck "${files[@]}") 2> "$tmp/broken.log"; then
   echo "FAIL: kocheck accepts Pure.dk with a broken proof of protectD" >&2
   exit 1
@@ -62,7 +67,7 @@ grep -q 'Unconvertible' "$tmp/broken.log" || {
   cat "$tmp/broken.log" >&2
   exit 1
 }
-echo "OK: kocheck rejects Pure.dk with a broken proof of protectD"
+echo "OK: kocheck rejects examples/pure/broken/Pure.dk (protectD proves another statement)"
 
-(cd "$out" && wc -c "${files[@]}" && sha256sum "${files[@]}")
-echo "OK: milestone 1 check passed"
+(cd "$out" && wc -c "${files[@]}" broken/Pure.dk && sha256sum "${files[@]}" broken/Pure.dk)
+echo "OK: Pure export check passed"

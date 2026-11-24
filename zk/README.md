@@ -44,55 +44,63 @@ constant of type `Prf P` without a proof, so a private file could simply
 declare the theorem. The verifier compares both lists with the policy in
 `policy/pure.json` (see Verifier below).
 
-For the demo, the journal lists 30 declarations (7 from `STTfa.dk`, among
-them the definitions `El` and `Prf` that have no body; 23 from `Pure.dk`,
-among them the 8 Pure axioms), 3 rules (all in `STTfa.dk`, none
-type-checked), and nothing from the demo file.
+For Pure, the journal lists 30 declarations (7 from `STTfa.dk`, among them
+the definitions `El` and `Prf` that have no body; 23 from `Pure.dk`, among
+them the 8 Pure axioms) and 3 rules (all in `STTfa.dk`, none
+type-checked).
 
-## Execute mode (step 3)
+## Execute mode
 
 ```bash
 ./zk/execute.sh
 ```
 
 The script runs the checker tests natively, runs the guest in the executor
-on `STTfa.dk`, `Pure.dk` and `ZK_Demo_Demo.dk`, compares the journal with
-the native one, and confirms that the guest panics on the broken fixture.
+on `STTfa.dk` and `Pure.dk` with the target `Pure.protectD`, compares the
+journal with the native one, and confirms that the guest panics on the
+broken copy `pure/broken/Pure.dk` (see `../examples/README.md`).
 
-Measured on 2026-11-19 (24-core x86-64, image ID
-`1e2afb67ec72e908ef5d44d1554583d90e9f3446c0aeb0d55c9f82ba766d2eec`):
+Measured on 2026-11-24 (24-thread x86-64, image ID
+`42ce92e3bae3f88e70ad16c401404aecc51658930cb3cd5c9d91d3fb01513957`):
 
 | Input | User cycles | Segments (2^20 cycles) | Execute time |
 | --- | --- | --- | --- |
-| `STTfa.dk` + `Pure.dk` + `ZK_Demo_Demo.dk` | 28,210,180 | 33 | 0.35 s |
-| `STTfa.dk` + `Pure.dk` alone (target `Pure.protectD`) | 27,236,641 | 32 | |
-| Broken fixture | guest panics: `Typing(Unconvertible)` | | |
+| `STTfa.dk` + `Pure.dk` (target `Pure.protectD`) | 27,236,641 | 32 | 0.34 s |
+| `STTfa.dk` + `broken/Pure.dk` | guest panics: `check failed: Pure.dk: command 34: Typing(Unconvertible)` | | |
 
-Almost all the cost is rechecking Pure (about 570 cycles per byte of
-`.dk`); the demo adds about one million cycles.
+The cost is about 560 cycles per byte of `.dk`.
 
-The image ID depends on the exact guest build. It is reproducible only
-with RISC Zero's Docker build, which this prototype does not use yet.
+The image ID, and slightly the cycle count, depend on the exact guest
+build, down to the doc comments of the crates the guest uses and the path
+of the checkout. On 2026-11-24, changing the example in one doc comment of
+`core` changed the image ID from `1e2afb67…` to `42ce92e3…` (reverting the
+comment restored it), and building the same source in a second checkout
+gave `09623db8…` and 27,319,335 cycles. The numbers above are those of the
+main checkout. Builds are reproducible across machines only with RISC
+Zero's Docker build, which this prototype does not use yet (roadmap item
+16).
 
-## Real receipt (step 4)
+## Proving
+
+`main` holds no receipt until roadmap item 18 proves Pure again in the
+per-theory format. The `prove` command of the host makes one:
 
 ```bash
-./zk/prove.sh    # writes zk/receipts/ (about 35 minutes on the CPU)
-./zk/verify.sh   # accepts the receipt and rejects four tampered variants
+cd zk && cargo run --release -p host -- prove --theorem Pure.protectD \
+  --receipt protectD.receipt --journal protectD.journal.json \
+  --stats protectD.stats.json ../examples/pure/STTfa.dk ../examples/pure/Pure.dk
 ```
 
-`zk/receipts/` holds the succinct receipt, its journal as JSON, the proving
-statistics and the guest image ID. Measured on 2026-11-19 on a 24-core
-x86-64 CPU with 125 GB of memory, without a GPU:
+The verifier would reject such a receipt, for two reasons: its policy
+expects at least one theory file after the prelude (see Verifier below),
+and it always translates the statement to Lean, which fails on
+`Pure.prop_const` until item 11. Item 18 redesigns the policy for
+per-theory receipts.
 
-| Measure | Value |
-| --- | --- |
-| Proving time (succinct receipt) | 2,072 s (34.5 minutes), 739 CPU-minutes |
-| Cycles | 28,210,180 user, 33,816,576 total (33 segments) |
-| Receipt size | 232,034 bytes (bincode) |
-| Journal size | 4,404 bytes |
-| Receipt SHA-256 | `0545accc85376da5064c85a93ac90aacd16d6ceeecb888b948628ab150a2a2c9` |
-| Verification time | well under a second |
+The first slice's receipt (Pure plus one lemma, 28.2 million cycles) took
+34.5 minutes on a 24-core CPU without a GPU and is 232 KB. Its
+measurements are in `docs/archive/first-slice.md`; the receipt and the
+scripts that made and checked it are on the branch `demo`.
 
 ## Verifier
 
@@ -102,31 +110,23 @@ and the expected theorem name. It accepts only if all of these hold:
 1. The receipt verifies against the image ID. Dev-mode (fake) receipts are
    rejected whatever `RISC0_DEV_MODE` says.
 2. The journal satisfies the policy `policy/pure.json`: the first files are
-   `STTfa.dk` and `Pure.dk` with the pinned hashes, `eta` is off, and the
-   declarations without a body and the rewrite rules are exactly those of
-   STTfa and Pure. So the private demo file adds no axiom and no rule.
+   `STTfa.dk` and `Pure.dk` with the pinned hashes, followed by at least
+   one more file; `eta` is off; and the declarations without a body and
+   the rewrite rules are exactly those of STTfa and Pure. So a private
+   theory file adds no axiom and no rule.
 3. The journal names the expected theorem.
-4. The statement translates into Lean (see `../lean/README.md`).
+4. The statement translates into Lean (`verifier/src/lean.rs`), and, if a
+   Lean file is given, the file is exactly the text the verifier generates.
 
 The policy was generated from a native check of `STTfa.dk` and `Pure.dk`
-alone (not from the demo) and reviewed: 30 declarations (7 of STTfa, 15
-constants and 8 axioms of Pure) and the 3 rules of STTfa.
+alone and reviewed: 30 declarations (7 of STTfa, 15 constants and 8 axioms
+of Pure) and the 3 rules of STTfa.
 
-`verify.sh` confirms that the verifier rejects the receipt with a wrong
-image ID, a corrupted seal, a wrong theorem name, and a policy that leaves
-out the axiom `Pure.equal_elim`.
+The unit tests in `verifier/src/main.rs` check the policy step without a
+receipt: it rejects a declaration or a rewrite rule the policy does not
+list (for example when the policy leaves out the axiom `Pure.equal_elim`),
+a changed prelude hash, eta, and a journal with no file after the prelude.
 
-## A second receipt, for the binding test
-
-`receipts/other/` holds a second real receipt from the same guest and the
-same three files, for another theorem of the demo file,
-`ZK_Demo_Demo.proof_208` (2,100 s of proving, 232,090 bytes).
-`lean/check-binding.sh` puts it in place of the committed receipt and
-confirms that `lake build` fails: the receipt is valid, but it is about
-the wrong theorem.
-
-Verified on its own (`--theorem ZK_Demo_Demo.proof_208`), it passes the
-receipt check, the policy and the theorem check, and is then rejected at
-the Lean translation: its statement contains `Pure.prop_const`, Isabelle's
-`PROP` marker for protected goals, which is outside the fragment the
-translator maps.
+On the branch `demo`, the script `verify.sh` also confirmed on a real
+receipt that the verifier rejects a wrong image ID, a corrupted seal and a
+wrong theorem name. Those checks need a receipt and return with item 18.

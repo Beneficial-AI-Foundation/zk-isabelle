@@ -42,7 +42,7 @@ struct Cli {
     /// Policy file (JSON): prelude hashes, allowed declarations and rules
     #[arg(long)]
     policy: PathBuf,
-    /// Expected qualified name of the theorem, for example ZK_Demo_Demo.imp_distrib
+    /// Expected qualified name of the theorem, for example Pure.protectD
     #[arg(long)]
     theorem: String,
     /// Lean file that states the theorem as an axiom
@@ -223,5 +223,105 @@ fn first_difference(a: &str, b: &str) -> usize {
             (None, None) => return n,
             _ => return n,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! The policy check on its own, without a receipt: `main` holds no
+    //! receipt until roadmap item 18, so these tests keep the verifier's
+    //! rejection of extra axioms, rules and changed preludes under test.
+
+    use super::{check_policy, Policy};
+    use zk_core::{Declaration, FileDigest, Journal, RewriteRule};
+
+    fn policy() -> Policy {
+        serde_json::from_str(include_str!("../../policy/pure.json")).expect("the policy parses")
+    }
+
+    /// A journal that the policy accepts: the prelude, one theory file, and
+    /// exactly the declarations and rules of the policy.
+    fn journal(p: &Policy) -> Journal {
+        let mut files = p.prelude.clone();
+        files.push(FileDigest {
+            name: "Theory.dk".to_string(),
+            sha256: "00".repeat(32),
+        });
+        Journal {
+            files,
+            eta: p.eta,
+            theorem: "Theory.t".to_string(),
+            statement: "(STTfa.Prf STTfa.prop)".to_string(),
+            declarations: p.declarations.clone(),
+            rules: p.rules.clone(),
+        }
+    }
+
+    fn rejected(j: &Journal, p: &Policy, why: &str) {
+        let err = check_policy(j, p).expect_err("the policy should reject this journal");
+        assert!(err.to_string().contains(why), "{}", err);
+    }
+
+    #[test]
+    fn accepts_the_policy_itself() {
+        let p = policy();
+        check_policy(&journal(&p), &p).expect("the policy accepts its own lists");
+    }
+
+    #[test]
+    fn rejects_an_axiom_the_policy_leaves_out() {
+        let mut p = policy();
+        let j = journal(&p);
+        p.declarations.retain(|d| d.name != "Pure.equal_elim");
+        rejected(&j, &p, "not in the policy: Pure.equal_elim");
+    }
+
+    #[test]
+    fn rejects_an_extra_declaration() {
+        let p = policy();
+        let mut j = journal(&p);
+        j.declarations.push(Declaration {
+            name: "Theory.claim".to_string(),
+            statement: "(A : (STTfa.El STTfa.prop) -> (STTfa.Prf A))".to_string(),
+        });
+        rejected(&j, &p, "not in the policy: Theory.claim");
+    }
+
+    #[test]
+    fn rejects_an_extra_rule() {
+        let p = policy();
+        let mut j = journal(&p);
+        j.rules.push(RewriteRule {
+            module: "Theory".to_string(),
+            text: "[] STTfa.prop --> STTfa.prop".to_string(),
+            type_checked: false,
+        });
+        rejected(&j, &p, "rewrite rule not in the policy");
+    }
+
+    #[test]
+    fn rejects_a_changed_prelude() {
+        let p = policy();
+        let mut j = journal(&p);
+        j.files[1].sha256 = "11".repeat(32);
+        rejected(&j, &p, "do not start with the pinned prelude");
+    }
+
+    #[test]
+    fn rejects_eta() {
+        let p = policy();
+        let mut j = journal(&p);
+        j.eta = !p.eta;
+        rejected(&j, &p, "eta is");
+    }
+
+    #[test]
+    fn needs_a_file_after_the_prelude() {
+        // A receipt for Pure alone is rejected: the policy is written for a
+        // theory checked on top of the prelude.
+        let p = policy();
+        let mut j = journal(&p);
+        j.files.truncate(p.prelude.len());
+        rejected(&j, &p, "do not start with the pinned prelude");
     }
 }

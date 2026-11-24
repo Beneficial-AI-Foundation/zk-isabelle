@@ -48,7 +48,7 @@ Kontroli rechecks every proof from the exported terms, so the Isabelle kernel an
 2. **How the exporter states the theorem.** The exported Dedukti statement must mean the original Isabelle statement. Mitigation: review it by hand; the receipt commits to its canonical form.
 3. **Kontroli, including its parser.** It must reject every ill-typed input. Mitigation: native `kocheck` runs and a broken fixture that must fail.
 4. **The zkVM and its verifier.** RISC Zero must be sound. Mitigation: verify against a pinned guest image ID.
-5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the binding step fails the build if either changes.
+5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the binding step fails the build if either changes. The first slice has this step (on the branch `demo`); on `main`, `lake build` builds a library with no receipt check until items 12 and 18 bring the generated modules and their receipts back.
 
 Lean itself is trusted as usual, with the axiom taken on trust.
 

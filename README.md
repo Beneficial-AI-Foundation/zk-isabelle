@@ -103,7 +103,7 @@ Kontroli rechecks every proof from the exported terms, so the Isabelle kernel an
 2. **How the exporter states the theorem.** The exported Dedukti statement must mean the original Isabelle statement. Mitigation: review it by hand; the receipt commits to its canonical form.
 3. **Kontroli, including its parser.** It must reject every ill-typed input. Mitigation: native `kocheck` runs and a broken fixture that must fail.
 4. **The zkVM and its verifier.** RISC Zero must be sound. Mitigation: verify against a pinned guest image ID. That ID is not yet reproducible across machines, because the guest is not built with RISC Zero's Docker build.
-5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the binding step fails the build if either changes.
+5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the binding step fails the build if either changes. The first slice has this step (on the branch `demo`); on `main`, `lake build` builds a library with no receipt check until items 12 and 18 bring the generated modules and their receipts back.
 
 For HOL and seL4 the policy and the embedding rules grow: see decisions D1 and D3 in the [roadmap](docs/ROADMAP.md#decisions-2026-11-20).
 
@@ -117,11 +117,10 @@ See [docs/archive/PLAN.md](docs/archive/PLAN.md) for the design of the first sli
 | [docs/plans/](docs/plans/) | One plan per work item, written when the item starts |
 | [docs/archive/first-slice.md](docs/archive/first-slice.md) | Results of the first slice, its walkthrough page and how to reproduce it |
 | [docs/archive/PLAN.md](docs/archive/PLAN.md) | Design and steps of the first slice |
-| [docs/walkthrough/](docs/walkthrough/README.md) | Generator of the walkthrough page |
-| [isabelle/](isabelle/README.md) | The demo session and its proof-term check |
-| [examples/](examples/README.md) | The exported Dedukti fixtures and the export scripts |
-| [zk/](zk/README.md) | The RISC Zero guest, host, verifier, policy and receipts |
-| [lean/](lean/README.md) | The Lake project: the generated axiom, its binding to the receipt, the demo |
+| [isabelle/](isabelle/README.md) | The Isabelle sessions to export, from item 7 |
+| [examples/](examples/README.md) | The Pure export (`STTfa.dk`, `Pure.dk`), its broken copy and the export scripts |
+| [zk/](zk/README.md) | The RISC Zero guest, host, verifier and policy |
+| [lean/](lean/README.md) | The Lake project, a skeleton until item 12 |
 
 ## Components
 

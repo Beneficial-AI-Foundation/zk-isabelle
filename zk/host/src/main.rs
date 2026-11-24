@@ -42,7 +42,7 @@ enum Command {
 
 #[derive(Args)]
 struct InputArgs {
-    /// Qualified name of the target theorem, for example ZK_Demo_Demo.imp_distrib
+    /// Qualified name of the target theorem, for example Pure.protectD
     #[arg(long)]
     theorem: String,
     /// Check conversion modulo eta

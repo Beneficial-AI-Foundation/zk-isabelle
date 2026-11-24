@@ -333,7 +333,7 @@ mod tests {
     use super::statement_to_lean;
 
     #[test]
-    fn imp_distrib() {
+    fn nested_implications() {
         let dk = "(A__var : (STTfa.El STTfa.prop) -> (B__var : (STTfa.El STTfa.prop) -> \
                   (C__var : (STTfa.El STTfa.prop) -> (STTfa.Prf (STTfa.imp (STTfa.imp A__var \
                   (STTfa.imp B__var C__var)) (STTfa.imp (STTfa.imp A__var B__var) \

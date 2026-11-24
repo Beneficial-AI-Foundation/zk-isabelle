@@ -15,7 +15,7 @@ pub struct GuestInput {
     /// Dedukti files, in dependency order.
     pub files: Vec<InputFile>,
     /// Qualified name of the target theorem, for example
-    /// `ZK_Demo_Demo.imp_distrib`.
+    /// `Pure.protectD`.
     pub theorem: String,
     /// Whether conversion is checked modulo eta.
     pub eta: bool,
