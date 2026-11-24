@@ -16,15 +16,14 @@ in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-**Now:** item 4 of [S0](docs/ROADMAP.md#s0-setup), the
-`docs/EMBEDDING_DECISIONS.md` skeleton with the fix for non-empty type
-variables. Then the move to Isabelle2025-2 (item 5, which waits for
-Isabelle2025-2 to be installed) and CI (item 6).
+**Now:** item 5 of [S0](docs/ROADMAP.md#s0-setup), the move to
+Isabelle2025-2, which waits for Isabelle2025-2 to be installed. Then CI
+(item 6).
 
 | Stage | Scope | Items done | Theories translated | Checked | Receipt |
 | --- | --- | --- | --- | --- | --- |
 | Demo | First slice, archived on the branch `demo` | done | 1 of 1 | 1 of 1 | 1 of 1 |
-| S0 | Setup: prepare the repository for S1 | 3 of 6 | | | |
+| S0 | Setup: prepare the repository for S1 | 4 of 6 | | | |
 | S1 | HOL up to `Nat` | 0 of 14 | 0 of 14 | 0 of 14 | 0 of 14 |
 | S2 | HOL `Main` | 0 of 4 | 0 of 82 | 0 of 82 | 0 of 82 |
 | S3 | `Word_Lib` | 0 of 3 | 0 of 67 | 0 of 67 | 0 of 67 |
@@ -208,9 +207,9 @@ Kontroli rechecks every proof from the exported terms, so the Isabelle kernel an
 2. **How the exporter states the theorem.** The exported Dedukti statement must mean the original Isabelle statement. Mitigation: review it by hand; the receipt commits to its canonical form.
 3. **Kontroli, including its parser.** It must reject every ill-typed input. Mitigation: native `kocheck` runs and a broken fixture that must fail.
 4. **The zkVM and its verifier.** RISC Zero must be sound. Mitigation: verify against a pinned guest image ID. That ID is not yet reproducible across machines, because the guest is not built with RISC Zero's Docker build.
-5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the binding step fails the build if either changes. The first slice has this step (on the branch `demo`); on `main`, `lake build` builds a library with no receipt check until items 12 and 18 bring the generated modules and their receipts back.
+5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the translation rules and the reasons they are sound are recorded in [docs/EMBEDDING_DECISIONS.md](docs/EMBEDDING_DECISIONS.md), each with a unit test; the binding step fails the build if either changes. The first slice has this step (on the branch `demo`); on `main`, `lake build` builds a library with no receipt check until items 12 and 18 bring the generated modules and their receipts back.
 
-For HOL and seL4 the policy and the embedding rules grow: see decisions D1 and D3 in the [roadmap](docs/ROADMAP.md#decisions-2026-11-20).
+For HOL and seL4 the policy and the embedding rules grow: see decisions D1 and D3 in the [roadmap](docs/ROADMAP.md#decisions-2026-11-20) and the record of the rules in [docs/EMBEDDING_DECISIONS.md](docs/EMBEDDING_DECISIONS.md).
 
 See [docs/archive/PLAN.md](docs/archive/PLAN.md) for the design of the first slice, including what the receipt commits to and the unknowns tested first.
 
@@ -219,6 +218,7 @@ See [docs/archive/PLAN.md](docs/archive/PLAN.md) for the design of the first sli
 | Where | Content |
 | --- | --- |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Goal, decisions, stages, lanes, risks and the numbered work items |
+| [docs/EMBEDDING_DECISIONS.md](docs/EMBEDDING_DECISIONS.md) | How an Isabelle statement becomes a Lean statement: the soundness rule, the consistency obligations, the general rules and the interpretation table |
 | [docs/plans/](docs/plans/) | One plan per work item, written when the item starts |
 | [docs/graph/](docs/graph/README.md) | The theory dependency graph: its generator, its pins and stage roots, `graph.json` and the page |
 | [docs/archive/first-slice.md](docs/archive/first-slice.md) | Results of the first slice, its walkthrough page and how to reproduce it |

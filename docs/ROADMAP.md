@@ -181,7 +181,7 @@ the repository for S1 and has no theories of its own.
   S6 sessions are chosen, the counts and the diagram are in the README,
   and the page is shared with the org. Plan:
   [plans/03-theory-graph.md](plans/03-theory-graph.md).
-- [ ] **4. `docs/EMBEDDING_DECISIONS.md` skeleton, and non-empty type
+- [x] **4. `docs/EMBEDDING_DECISIONS.md` skeleton, and non-empty type
   variables.** [T] [ready] General rules G1 to G6 and the soundness rule
   of D3; an interpretation table (Isabelle type or constant, Lean
   counterpart, trusted or proved, alignment lemma); per-theory notes. Its
@@ -205,6 +205,9 @@ the repository for S1 and has no theories of its own.
   - every rule `lean.rs` applies is in it;
   - the type-variable test passes;
   - issue 6 is closed.
+
+  Plan: [plans/04-embedding-decisions.md](plans/04-embedding-decisions.md);
+  the record: [EMBEDDING_DECISIONS.md](EMBEDDING_DECISIONS.md).
 - [ ] **5. Move to Isabelle2025-2.** [S] [ready] [you: install
   Isabelle2025-2] Re-register `isabelle_dedukti` and re-export Pure. If a
   `.dk` file changes, regenerate the Pure policy. Update the versions in

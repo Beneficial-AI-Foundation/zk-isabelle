@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code working on zk-isabelle. Read `README.md` for the idea, the flow and the status, `docs/ROADMAP.md` for the stages, decisions and work items, and `docs/archive/PLAN.md` for the design of the first slice: what the receipt commits to and how the Lean statement is bound to the receipt.
+Guidance for Claude Code working on zk-isabelle. Read `README.md` for the idea, the flow and the status, `docs/ROADMAP.md` for the stages, decisions and work items, `docs/EMBEDDING_DECISIONS.md` for how an Isabelle statement becomes a Lean statement, and `docs/archive/PLAN.md` for the design of the first slice: what the receipt commits to and how the Lean statement is bound to the receipt.
 
 ## Goal in one sentence
 
@@ -50,7 +50,7 @@ Kontroli rechecks every proof from the exported terms, so the Isabelle kernel an
 2. **How the exporter states the theorem.** The exported Dedukti statement must mean the original Isabelle statement. Mitigation: review it by hand; the receipt commits to its canonical form.
 3. **Kontroli, including its parser.** It must reject every ill-typed input. Mitigation: native `kocheck` runs and a broken fixture that must fail.
 4. **The zkVM and its verifier.** RISC Zero must be sound. Mitigation: verify against a pinned guest image ID.
-5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the binding step fails the build if either changes. The first slice has this step (on the branch `demo`); on `main`, `lake build` builds a library with no receipt check until items 12 and 18 bring the generated modules and their receipts back.
+5. **The Lean statement translation and its binding to the receipt.** The Lean axiom must mean the Dedukti statement and be checked against this receipt. Mitigation: the rules and the reasons they are sound are recorded in `docs/EMBEDDING_DECISIONS.md`, and a change to a rule changes that file, the table in `lean.rs` and a unit test together; the binding step fails the build if either changes. The first slice has this step (on the branch `demo`); on `main`, `lake build` builds a library with no receipt check until items 12 and 18 bring the generated modules and their receipts back.
 
 Lean itself is trusted as usual, with the axiom taken on trust.
 
@@ -66,5 +66,5 @@ The risks of the seL4 stages are in `docs/ROADMAP.md`.
 ## Repository conventions
 
 - Default branch: `main`.
-- Layout: `isabelle/` (the Isabelle sessions to export, from item 7), `dedukti/` (the Pure export, its broken copy and the export scripts), `zk/` (RISC Zero guest, host, verifier and policy), `lean/` (Lake project, a skeleton until item 12), `docs/` (`ROADMAP.md`, `plans/`, `graph/`, `archive/`).
+- Layout: `isabelle/` (the Isabelle sessions to export, from item 7), `dedukti/` (the Pure export, its broken copy and the export scripts), `zk/` (RISC Zero guest, host, verifier and policy), `lean/` (Lake project, a skeleton until item 12), `docs/` (`ROADMAP.md`, `EMBEDDING_DECISIONS.md`, `plans/`, `graph/`, `archive/`).
 - The check scripts on `main` are `dedukti/export-pure.sh`, `zk/execute.sh` (which also runs the checker tests), `(cd lean && lake build)` and `docs/graph/build.sh <l4v clone> --check-isabelle`; run the ones a change touches before committing. The first slice's scripts are on the branch `demo`, listed in `docs/archive/first-slice.md`.

@@ -115,8 +115,11 @@ and the expected theorem name. It accepts only if all of these hold:
    the rewrite rules are exactly those of STTfa and Pure. So a private
    theory file adds no axiom and no rule.
 3. The journal names the expected theorem.
-4. The statement translates into Lean (`verifier/src/lean.rs`), and, if a
-   Lean file is given, the file is exactly the text the verifier generates.
+4. The statement translates into Lean (`verifier/src/lean.rs`, with the
+   rules recorded in
+   [docs/EMBEDDING_DECISIONS.md](../docs/EMBEDDING_DECISIONS.md)), and,
+   if a Lean file is given, the file is exactly the text the verifier
+   generates.
 
 The policy was generated from a native check of `STTfa.dk` and `Pure.dk`
 alone and reviewed: 30 declarations (7 of STTfa, 15 constants and 8 axioms
