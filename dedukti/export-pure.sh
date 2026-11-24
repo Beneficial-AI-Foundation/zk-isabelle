@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Export Pure to Dedukti with isabelle_dedukti, normalise the files for
-# kocheck, write them to examples/pure/, and check them with kocheck. Then
-# write the negative fixture examples/pure/broken/Pure.dk, a copy with one
+# kocheck, write them to dedukti/pure/, and check them with kocheck. Then
+# write the negative fixture dedukti/pure/broken/Pure.dk, a copy with one
 # proof broken, and confirm that kocheck rejects it.
 #
 # Requires Isabelle2025 with the isabelle_dedukti component registered, and
@@ -40,10 +40,10 @@ done
 # check that those rules preserve types. The prelude is trusted (see
 # docs/archive/PLAN.md, trust item 1).
 (cd "$out" && kocheck "${files[@]}")
-echo "OK: kocheck accepts examples/pure/{$(IFS=,; echo "${files[*]}")}"
+echo "OK: kocheck accepts dedukti/pure/{$(IFS=,; echo "${files[*]}")}"
 
 # Negative fixture: replace the proof of protectD with a proof of a
-# different statement and write the result to examples/pure/broken/Pure.dk,
+# different statement and write the result to dedukti/pure/broken/Pure.dk,
 # which the checker tests and zk/execute.sh use. kocheck must reject it.
 # kocheck derives module names from file names, so the check runs on copies
 # that sit side by side in a temporary directory.
@@ -67,7 +67,7 @@ grep -q 'Unconvertible' "$tmp/broken.log" || {
   cat "$tmp/broken.log" >&2
   exit 1
 }
-echo "OK: kocheck rejects examples/pure/broken/Pure.dk (protectD proves another statement)"
+echo "OK: kocheck rejects dedukti/pure/broken/Pure.dk (protectD proves another statement)"
 
 (cd "$out" && wc -c "${files[@]}" broken/Pure.dk && sha256sum "${files[@]}" broken/Pure.dk)
 echo "OK: Pure export check passed"

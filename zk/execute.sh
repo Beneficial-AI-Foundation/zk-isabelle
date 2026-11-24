@@ -4,14 +4,14 @@
 # guest fails on the broken copy of Pure.
 #
 # Requires the RISC Zero toolchain (rzup install) and the fixtures in
-# examples/ (see examples/README.md).
+# dedukti/ (see dedukti/README.md).
 
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-examples="$(dirname "$here")/examples"
+dedukti="$(dirname "$here")/dedukti"
 theorem=Pure.protectD
-sttfa="$examples/pure/STTfa.dk"
+sttfa="$dedukti/pure/STTfa.dk"
 
 cd "$here"
 
@@ -24,11 +24,11 @@ host=target/release/host
 # The host also runs the checker natively and fails if the zkVM journal
 # differs from the native one.
 "$host" execute --theorem "$theorem" --journal journal-execute.json \
-  "$sttfa" "$examples/pure/Pure.dk" | tee execute.log
+  "$sttfa" "$dedukti/pure/Pure.dk" | tee execute.log
 echo "OK: the guest accepts Pure in execute mode"
 
 if "$host" execute --theorem "$theorem" \
-  "$sttfa" "$examples/pure/broken/Pure.dk" 2> broken.log; then
+  "$sttfa" "$dedukti/pure/broken/Pure.dk" 2> broken.log; then
   echo "FAIL: the guest accepts the broken copy of Pure" >&2
   exit 1
 fi

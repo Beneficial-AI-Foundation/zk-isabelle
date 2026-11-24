@@ -58,7 +58,7 @@ type-checked).
 The script runs the checker tests natively, runs the guest in the executor
 on `STTfa.dk` and `Pure.dk` with the target `Pure.protectD`, compares the
 journal with the native one, and confirms that the guest panics on the
-broken copy `pure/broken/Pure.dk` (see `../examples/README.md`).
+broken copy `pure/broken/Pure.dk` (see `../dedukti/README.md`).
 
 Measured on 2026-11-24 (24-thread x86-64, image ID
 `42ce92e3bae3f88e70ad16c401404aecc51658930cb3cd5c9d91d3fb01513957`):
@@ -88,7 +88,7 @@ per-theory format. The `prove` command of the host makes one:
 ```bash
 cd zk && cargo run --release -p host -- prove --theorem Pure.protectD \
   --receipt protectD.receipt --journal protectD.journal.json \
-  --stats protectD.stats.json ../examples/pure/STTfa.dk ../examples/pure/Pure.dk
+  --stats protectD.stats.json ../dedukti/pure/STTfa.dk ../dedukti/pure/Pure.dk
 ```
 
 The verifier would reject such a receipt, for two reasons: its policy

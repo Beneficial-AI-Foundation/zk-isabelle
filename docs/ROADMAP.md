@@ -142,7 +142,7 @@ the repository for S1 and has no theories of its own.
   the demo's results to `docs/archive/first-slice.md` and tags the demo as
   `first-slice`. Plan:
   [plans/01-readme.md](plans/01-readme.md).
-- [ ] **2. Remove the demo from `main` and reorganise the directories.**
+- [x] **2. Remove the demo from `main` and reorganise the directories.**
   [S] [needs design] Keep Pure and the pipeline; remove what only the
   demo uses: the `ZK_Demo` session and `isabelle/check.sh`,
   `examples/demo/` and `export-demo.sh`, the demo receipts and
@@ -157,7 +157,8 @@ the repository for S1 and has no theories of its own.
   the demo theory that rejects oracles and missing proof terms stays on
   `demo` for item 7 to reuse. Depends on 1. Done when nothing on `main`
   refers to the demo except the archive, and the checker tests, the Pure
-  export and execute mode pass.
+  export and execute mode pass. Plan:
+  [plans/02-remove-demo.md](plans/02-remove-demo.md).
 - [ ] **3. Theory dependency graph.** [S] [ready] [you: choose the S6
   sessions] A generator that reads the ROOT files of Isabelle and of l4v
   at its pinned commit with `L4V_ARCH=RISCV64`, resolves every import
@@ -220,7 +221,7 @@ Shared, first:
   size, native check time, guest memory, cycles and segments, and save the
   journal's body-less declarations for item 8. Large exports are not
   committed: they go to a gitignored directory and their hashes into the
-  manifest (item 9); `examples/` keeps only small fixtures. Depends on 5.
+  manifest (item 9); `dedukti/` keeps only small fixtures. Depends on 5.
   Done when the numbers are in `zk/README.md`.
 - [ ] **8. HOL's axioms.** [S] [needs design] For HOL the body-less
   declarations are no longer a fixed list of 30. Classify them: HOL's base

@@ -1,5 +1,5 @@
 {
-  "description": "What a receipt may rest on besides checked proofs: the STTfa prelude and Isabelle/Pure as exported by isabelle_dedukti 925d138 from Isabelle2025 (examples/pure/). Generated from a native check of STTfa.dk and Pure.dk alone, then reviewed: the declarations are the 7 of STTfa (Set, arr, El, prop, imp, all, Prf) and the 23 of Pure (15 constants and the 8 Pure axioms); the rules are the 3 of STTfa.",
+  "description": "What a receipt may rest on besides checked proofs: the STTfa prelude and Isabelle/Pure as exported by isabelle_dedukti 925d138 from Isabelle2025 (dedukti/pure/). Generated from a native check of STTfa.dk and Pure.dk alone, then reviewed: the declarations are the 7 of STTfa (Set, arr, El, prop, imp, all, Prf) and the 23 of Pure (15 constants and the 8 Pure axioms); the rules are the 3 of STTfa.",
   "prelude": [
     {
       "name": "STTfa.dk",

@@ -16,18 +16,17 @@ in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-**Now:** item 2, removing the demo from `main` and reorganising the
-directories. Then the rest of
-[S0](docs/ROADMAP.md#s0-setup): the theory dependency graph (item 3), the
+**Now:** items 3 and 4 of [S0](docs/ROADMAP.md#s0-setup), which are in
+different lanes and can run at the same time: the theory dependency graph
+(item 3, which needs the choice of the S6 sessions) and the
 `docs/EMBEDDING_DECISIONS.md` skeleton with the fix for non-empty type
-variables (item 4), the move to
-Isabelle2025-2 (item 5, which waits for Isabelle2025-2 to be installed)
-and CI (item 6).
+variables (item 4). Then the move to Isabelle2025-2 (item 5, which waits
+for Isabelle2025-2 to be installed) and CI (item 6).
 
 | Stage | Scope | Items done | Theories translated | Checked | Receipt |
 | --- | --- | --- | --- | --- | --- |
 | Demo | First slice, archived on the branch `demo` | done | 1 of 1 | 1 of 1 | 1 of 1 |
-| S0 | Setup: prepare the repository for S1 | 1 of 6 | | | |
+| S0 | Setup: prepare the repository for S1 | 2 of 6 | | | |
 | S1 | HOL up to `Nat` | 0 of 14 | 0 of 14 | 0 of 14 | 0 of 14 |
 | S2 | HOL `Main` | 0 of 4 | 0 of 82 | 0 of 82 | 0 of 82 |
 | S3 | `Word_Lib` | 0 of 3 | counted in item 3 | | |
@@ -118,7 +117,7 @@ See [docs/archive/PLAN.md](docs/archive/PLAN.md) for the design of the first sli
 | [docs/archive/first-slice.md](docs/archive/first-slice.md) | Results of the first slice, its walkthrough page and how to reproduce it |
 | [docs/archive/PLAN.md](docs/archive/PLAN.md) | Design and steps of the first slice |
 | [isabelle/](isabelle/README.md) | The Isabelle sessions to export, from item 7 |
-| [examples/](examples/README.md) | The Pure export (`STTfa.dk`, `Pure.dk`), its broken copy and the export scripts |
+| [dedukti/](dedukti/README.md) | The Pure export (`STTfa.dk`, `Pure.dk`), its broken copy and the export scripts |
 | [zk/](zk/README.md) | The RISC Zero guest, host, verifier and policy |
 | [lean/](lean/README.md) | The Lake project, a skeleton until item 12 |
 

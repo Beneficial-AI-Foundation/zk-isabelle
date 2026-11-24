@@ -1,4 +1,4 @@
-//! Run the checker natively on the fixtures in `examples/`.
+//! Run the checker natively on the fixtures in `dedukti/`.
 
 use sha2::{Digest, Sha256};
 use zk_core::{GuestInput, InputFile, Journal};
@@ -6,7 +6,7 @@ use zk_core::{GuestInput, InputFile, Journal};
 const THEOREM: &str = "Pure.protectD";
 
 fn fixture(path: &str) -> InputFile {
-    let full = format!("{}/../../examples/{}", env!("CARGO_MANIFEST_DIR"), path);
+    let full = format!("{}/../../dedukti/{}", env!("CARGO_MANIFEST_DIR"), path);
     let content = std::fs::read_to_string(&full).unwrap_or_else(|e| panic!("{}: {}", full, e));
     let name = path.rsplit('/').next().unwrap().to_string();
     InputFile { name, content }

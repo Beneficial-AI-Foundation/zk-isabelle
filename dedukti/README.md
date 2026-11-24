@@ -14,7 +14,7 @@ that `kocheck` accepts them. These are the files the zkVM guest checks.
 ## Regenerate and check
 
 ```bash
-./examples/export-pure.sh
+./dedukti/export-pure.sh
 ```
 
 The script exports Pure, normalises the files into `pure/`, and checks them
