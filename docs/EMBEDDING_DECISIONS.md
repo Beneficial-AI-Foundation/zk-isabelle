@@ -31,7 +31,11 @@ Each row of the [interpretation table](#interpretation-table) is also
   Isabelle definition. The proof is the row's alignment lemma.
 
 How a rule changes: one commit updates this file, the table in the doc
-comment of `lean.rs` and a unit test in `lean.rs`. The Lean modules of the
+comment of `lean.rs` and a unit test in `lean.rs`. The unit test
+`doc_table_matches_record` in `lean.rs`, which runs in CI, is a
+documentation check: it fails unless the rows marked `in lean.rs` below
+equal that table. What the code does is checked by the other unit tests
+of `lean.rs`. The Lean modules of the
 stages already translated are then regenerated. Their receipts stay
 valid, because a receipt attests the Dedukti statement, not its Lean text
 (decision D8 keeps receipt details out of the Lean files).
@@ -218,8 +222,9 @@ Two more rules of `lean.rs`, about names and printing:
   as `(x : Type) [Nonempty x]`.
 
 `lean.rs` rejects every other form: other constants, applications of
-variables, Pure's equality, a type binder without a name, and a binder
-that would capture a variable in scope. A rejected statement has no Lean
+variables, Pure's equality, a named proof premise
+(`h : STTfa.Prf P -> T`), a type binder without a name, and a binder that
+would capture a variable in scope. A rejected statement has no Lean
 translation, and the verifier refuses its receipt.
 
 ## Why `Nonempty` and `Type`

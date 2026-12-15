@@ -16,9 +16,10 @@ in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-**Now:** item 6 of [S0](docs/ROADMAP.md#s0-setup), CI, the last setup
-item. Then S1, starting with the export of HOL up to `Groups` and `Nat`
-(item 7).
+**Now:** item 6 of [S0](docs/ROADMAP.md#s0-setup), CI: the workflow is
+in place and the item is done when its run on `main` passes. Then S1,
+starting with item 7: export HOL up to `Groups` and `Nat`, check that
+every named theorem is present, and count the guest's cycles.
 
 | Stage | Scope | Items done | Theories translated | Checked | Receipt |
 | --- | --- | --- | --- | --- | --- |
@@ -218,6 +219,7 @@ See [docs/archive/PLAN.md](docs/archive/PLAN.md) for the design of the first sli
 | Where | Content |
 | --- | --- |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Goal, decisions, stages, lanes, risks and the numbered work items |
+| [.github/workflows/ci.yml](.github/workflows/ci.yml) | CI on every push and pull request: the checker tests, the guest on Pure in execute mode, the host, the verifier and its tests, `lake build` and the theory graph's parser tests; no Isabelle and no proving |
 | [docs/EMBEDDING_DECISIONS.md](docs/EMBEDDING_DECISIONS.md) | How an Isabelle statement becomes a Lean statement: the soundness rule, the consistency obligations, the general rules and the interpretation table |
 | [docs/plans/](docs/plans/) | One plan per work item, written when the item starts |
 | [docs/graph/](docs/graph/README.md) | The theory dependency graph: its generator, its pins and stage roots, `graph.json` and the page |

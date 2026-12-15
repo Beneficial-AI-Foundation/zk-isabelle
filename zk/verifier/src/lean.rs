@@ -26,8 +26,9 @@
 //! Lean name is already the Lean name of a variable in scope (`P__var`
 //! inside `P`) is rejected, since it would capture the outer variable and
 //! change the statement. Anything else
-//! (other constants, applications of variables, Pure's equality) is
-//! rejected, because the prototype has no reviewed translation for it.
+//! (other constants, applications of variables, Pure's equality, a named
+//! proof premise `h : STTfa.Prf P -> T`) is rejected, because the
+//! prototype has no reviewed translation for it.
 //!
 //! The rules, the reasons for them and the rules planned for HOL are
 //! recorded in `docs/EMBEDDING_DECISIONS.md`. A change to this table
@@ -391,6 +392,102 @@ impl fmt::Display for Lean {
 #[cfg(test)]
 mod tests {
     use super::statement_to_lean;
+    use std::collections::BTreeMap;
+
+    /// A documentation check: the rows of the interpretation table in
+    /// `docs/EMBEDDING_DECISIONS.md` marked `in lean.rs` are exactly the
+    /// rows of the table in this file's doc comment (the same Dedukti and
+    /// Lean forms, each Dedukti form once). It compares the two texts; the
+    /// other tests check what the code does.
+    #[test]
+    fn doc_table_matches_record() {
+        /// The cells of a table row, split on every `|` that is not escaped
+        /// as `\|` (Markdown tables escape a `|` even inside code).
+        fn cells(line: &str) -> Vec<String> {
+            let body = line.trim();
+            let body = body.strip_prefix('|').and_then(|b| b.strip_suffix('|')).unwrap_or(body);
+            let (mut out, mut cur, mut chars) = (Vec::new(), String::new(), body.chars());
+            while let Some(ch) = chars.next() {
+                match ch {
+                    '\\' => match chars.next() {
+                        Some('|') => cur.push('|'),
+                        Some(other) => {
+                            cur.push('\\');
+                            cur.push(other);
+                        }
+                        None => cur.push('\\'),
+                    },
+                    '|' => out.push(std::mem::take(&mut cur).trim().to_string()),
+                    _ => cur.push(ch),
+                }
+            }
+            out.push(cur.trim().to_string());
+            out
+        }
+        fn is_separator(c: &[String]) -> bool {
+            c.iter().all(|x| !x.is_empty() && x.chars().all(|ch| ch == '-' || ch == ':'))
+        }
+        /// The rows of the Markdown table whose header line is `header`: the
+        /// contiguous lines after it, each a full row of the same width.
+        fn table(text: &str, header: &str) -> (Vec<String>, Vec<Vec<String>>) {
+            let mut lines = text.lines().skip_while(|l| l.trim() != header);
+            let head = cells(lines.next().unwrap_or_else(|| panic!("no table with header {}", header)));
+            let mut rows = Vec::new();
+            for l in lines.take_while(|l| !l.trim().is_empty()) {
+                assert!(l.trim().starts_with('|') && l.trim().ends_with('|'), "not a full table row: {}", l);
+                let c = cells(l);
+                assert_eq!(c.len(), head.len(), "row width differs from the header: {}", l);
+                if !is_separator(&c) {
+                    rows.push(c);
+                }
+            }
+            (head, rows)
+        }
+        fn unique(pairs: Vec<(String, String)>, what: &str) -> BTreeMap<String, String> {
+            let mut map = BTreeMap::new();
+            for (k, v) in pairs {
+                assert!(map.insert(k.clone(), v).is_none(), "{} lists {} twice", what, k);
+            }
+            map
+        }
+        // The doc-comment table, without its "(Isabelle `...`)" notes.
+        let doc: String = include_str!("lean.rs")
+            .lines()
+            .take_while(|l| l.starts_with("//!"))
+            .map(|l| l.trim_start_matches("//!").trim_start())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let (_, rows) = table(&doc, "| Dedukti | Lean |");
+        let code = unique(
+            rows.into_iter()
+                .map(|c| {
+                    let dk = c[0].find(" (Isabelle `").map_or(c[0].clone(), |i| c[0][..i].to_string());
+                    (dk, c[1].clone())
+                })
+                .collect(),
+            "the table in lean.rs",
+        );
+        // The record's interpretation table, rows marked `in lean.rs`.
+        let record_text = include_str!("../../../docs/EMBEDDING_DECISIONS.md");
+        let (head, rows) = table(
+            record_text,
+            "| Dedukti form | Isabelle | Lean form | Rule | Status | Trusted or proved | Alignment lemma |",
+        );
+        let col = |name: &str| head.iter().position(|h| h == name).unwrap_or_else(|| panic!("no column {}", name));
+        let (dk, lean, status) = (col("Dedukti form"), col("Lean form"), col("Status"));
+        let record = unique(
+            rows.into_iter()
+                .filter(|c| c[status] == "`in lean.rs`")
+                .map(|c| (c[dk].clone(), c[lean].clone()))
+                .collect(),
+            "docs/EMBEDDING_DECISIONS.md",
+        );
+        assert!(!code.is_empty(), "no rows found in the doc-comment table of lean.rs");
+        assert_eq!(
+            code, record,
+            "the table in lean.rs and the rows of docs/EMBEDDING_DECISIONS.md marked `in lean.rs` differ"
+        );
+    }
 
     #[test]
     fn nested_implications() {
@@ -458,6 +555,21 @@ mod tests {
             statement_to_lean(dk).unwrap(),
             "∀ (_a : Type) [Nonempty _a] (f : _a → _a) (x : _a) (P : Prop), P → P"
         );
+    }
+
+    #[test]
+    fn premises_keep_their_order() {
+        // P ⟹ Q ⟹ P with unnamed premises: reversing an arrow would give
+        // the different statement (Q → P) → P.
+        let dk = "(P__var : (STTfa.El STTfa.prop) -> (Q__var : (STTfa.El STTfa.prop) -> \
+                  ((STTfa.Prf P__var) -> ((STTfa.Prf Q__var) -> (STTfa.Prf P__var)))))";
+        assert_eq!(statement_to_lean(dk).unwrap(), "∀ (P Q : Prop), P → Q → P");
+    }
+
+    #[test]
+    fn rejects_named_proof_premise() {
+        let dk = "(P__var : (STTfa.El STTfa.prop) -> (h__var : (STTfa.Prf P__var) -> (STTfa.Prf P__var)))";
+        assert!(statement_to_lean(dk).unwrap_err().contains("named proof hypothesis"));
     }
 
     #[test]

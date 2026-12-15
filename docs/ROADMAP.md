@@ -38,7 +38,7 @@ work items. Where we are is in the status table of the
 | D2 | Stages follow seL4's import path (below), RISCV64 only, the architecture of the Secure Stack. No maths track. |
 | D3 | Shallow embedding with proved alignments, recorded in `docs/EMBEDDING_DECISIONS.md` (item 4). Isabelle constants become opaque Lean constants by default, and their defining equations come in as receipt-backed axioms. A constant or type is mapped to an existing Lean one (`nat` to `Nat`) only with a Lean proof that the Lean one satisfies the Isabelle definition. Example of the danger: Isabelle's `div` on `int` rounds down, Lean's `Int` division is Euclidean, so mapping one to the other would let Lean prove `False`. |
 | D4 | Our Rust translator (`zk/verifier/src/lean.rs`), extended with a mapping table, produces the Lean text. Lambdapi `stt_lean` is a second, independent route used to cross-check it. Reasons: the Lake build regenerates every module on every build without an OCaml toolchain, and the same code can later run inside the guest. |
-| D5 | The repository stays private. The docs site is an org-shared claude.ai page generated from the repository; GitHub Pages from a private repository on the Team plan would be public. |
+| D5 | The repository is public (since 2026-11-19; confirmed on 2026-12-15), so pushing a commit to it publishes its contents. Until item 31 settles the licences, nothing generated from the content of l4v's GPL-2.0-only files (by their SPDX tags: almost all of `spec/` and `proof/`, and one file of `lib/`), such as Dedukti exports, receipts and Lean modules, is pushed or shared outside BAIF in any other way. The theory graph (`docs/graph/`) records only the names, paths, sizes and imports of l4v's theories, not their content. The docs site is a claude.ai page generated from the repository (item 15); GitHub Pages is now also possible. |
 | D6 | Proving runs on RunPod, on BAIF's account: execute-mode cycle counts first (free), then one pod to measure speed (item 17), then the S1 receipts. Boundless, RISC Zero's prover market, is cheaper per cycle by its own figures but is paid on-chain and takes public inputs; it is reconsidered at the S2 review (item 24) with the measured numbers. No hardware purchase. |
 | D7 | Isabelle2025-2, the version seL4's verification manifest pins, with l4v pinned to the manifest's commit. The exporter's master branch supports 2025-2, not 2026. |
 | D8 | Two lanes: translation runs one stage ahead of proving (below). The Lean files do not change when a receipt arrives; receipt details go into `manifest.json`. |
@@ -230,7 +230,8 @@ the repository for S1 and has no theories of its own.
   checker tests on the Pure fixtures, builds the host and the verifier,
   and runs `lake build`, which verifies receipts once item 18 adds them.
   No Isabelle and no proving in CI. Depends on 5. Done when the workflow
-  passes on `main`.
+  passes on `main`. Plan: [plans/06-ci.md](plans/06-ci.md); the workflow:
+  [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
 ### S1: HOL up to `Nat`
 
@@ -303,7 +304,7 @@ Translation lane (T1):
   compare with ours, names aside. Record every difference.
 - [ ] **15. Docs page.** [T] [ready after 12] Overview, status, embedding
   rules and trust base, generated from the repository like the walkthrough
-  and shared with the org.
+  (D5).
 
 Hand-over: S1 is translated when items 12 and 13 are done.
 
@@ -369,7 +370,11 @@ time; item 19 starts at the hand-over.
 
 - [ ] **31. Licences.** [S] [needs design] [you: decide] The licence of
   our code, and GPL-2.0-only for modules generated from l4v's `spec/` and
-  `proof/`. Before anything generated from them is shared outside BAIF.
+  `proof/`. Before anything generated from their content is pushed or
+  shared outside BAIF (D5). The non-GPL part (a licence file for our own
+  code, and the notices for the Isabelle and l4v `lib/` material the
+  repository holds) comes forward to the item after item 6, by the ruling
+  of 2026-12-15.
 - [ ] **32. Oracles and assumptions.** [S] [needs design] Reprove
   `upto0_7_def` without `eval` (a local patch, or a pull request to l4v
   that you approve), so the proving lane can export it; mark

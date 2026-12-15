@@ -1,0 +1,122 @@
+# CI for zk-isabelle (roadmap item 6, plan docs/plans/06-ci.md).
+#
+# No Isabelle and no proving: the guest runs in execute mode only. The
+# image ID and the cycle count depend on the checkout path, so they are
+# printed, not asserted (roadmap item 16 makes the image ID reproducible).
+#
+# Every action is pinned to a full commit hash; the comment names its
+# release. No installer script is piped into a shell: rzup comes from
+# crates.io at a pinned version, and Lean from its release archive, checked
+# against its SHA-256.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # A run on main is never cancelled by a newer one.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # The versions in use, as CLAUDE.md lists them.
+  RUST_HOST_VERSION: "1.94.1"
+  RZUP_VERSION: "0.6.0"
+  RZUP_RUST_VERSION: "1.97.0"
+  RZUP_CPP_VERSION: "2024.1.5"
+  RZUP_R0VM_VERSION: "3.1.0"
+  LEAN_VERSION: "4.28.0"
+  LEAN_SHA256: "ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd"
+
+jobs:
+  zk:
+    name: Checker, guest in execute mode, host and verifier
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # The guest is built by a separate cargo process; this makes it use
+      # zk/methods/guest/Cargo.lock as it is (risc0-build passes --locked).
+      RISC0_BUILD_LOCKED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Rust for the host
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-12-10
+        with:
+          toolchain: ${{ env.RUST_HOST_VERSION }}
+
+      - name: Cache zk/target, the crate registry and installed binaries
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: zk -> target
+          # The guest's lock file and the RISC Zero versions are not part of
+          # the automatic key.
+          key: guest-${{ hashFiles('zk/methods/guest/Cargo.toml', 'zk/methods/guest/Cargo.lock') }}
+          env-vars: RZUP_ RISC0_
+
+      - name: RISC Zero toolchain for the guest (rzup)
+        env:
+          # The job's read-only token, so that rzup's requests to GitHub are
+          # not rate limited as anonymous ones.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cargo install rzup --version "$RZUP_VERSION" --locked
+          rzup install rust "$RZUP_RUST_VERSION"
+          rzup install cpp "$RZUP_CPP_VERSION"
+          rzup install r0vm "$RZUP_R0VM_VERSION"
+          rzup show
+
+      - name: Check both lock files and fetch the crates
+        working-directory: zk
+        run: |
+          cargo fetch --locked
+          cargo fetch --locked --manifest-path methods/guest/Cargo.toml
+
+      - name: Checker tests, host with the guest, and execute mode (zk/execute.sh)
+        run: zk/execute.sh
+
+      - name: Verifier, built and tested
+        working-directory: zk
+        run: |
+          cargo build --release --locked -p verifier
+          cargo test --release --locked -p verifier
+
+  lean:
+    name: Lean (lake build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Lean from its release archive, checked against its SHA-256
+        run: |
+          test "$(cat lean/lean-toolchain)" = "leanprover/lean4:v$LEAN_VERSION"
+          archive="lean-$LEAN_VERSION-linux.tar.zst"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/$archive"
+          echo "$LEAN_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-$LEAN_VERSION-linux/bin" >> "$GITHUB_PATH"
+
+      - name: lake build in lean/
+        working-directory: lean
+        run: |
+          lean --version
+          lake build
+
+  docs:
+    name: Theory graph parser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: python3 -m unittest in docs/graph/
+        run: python3 -m unittest discover -s docs/graph -p 'test_*.py'
