@@ -16,16 +16,16 @@ in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-**Now:** item 5 of [S0](docs/ROADMAP.md#s0-setup), the move to
-Isabelle2025-2, which waits for Isabelle2025-2 to be installed. Then CI
-(item 6).
+**Now:** item 6 of [S0](docs/ROADMAP.md#s0-setup), CI, the last setup
+item. Then S1, starting with the export of HOL up to `Groups` and `Nat`
+(item 7).
 
 | Stage | Scope | Items done | Theories translated | Checked | Receipt |
 | --- | --- | --- | --- | --- | --- |
 | Demo | First slice, archived on the branch `demo` | done | 1 of 1 | 1 of 1 | 1 of 1 |
-| S0 | Setup: prepare the repository for S1 | 4 of 6 | | | |
-| S1 | HOL up to `Nat` | 0 of 14 | 0 of 14 | 0 of 14 | 0 of 14 |
-| S2 | HOL `Main` | 0 of 4 | 0 of 82 | 0 of 82 | 0 of 82 |
+| S0 | Setup: prepare the repository for S1 | 5 of 6 | | | |
+| S1 | HOL up to `Nat` | 0 of 14 | 0 of 15 | 0 of 15 | 0 of 15 |
+| S2 | HOL `Main` | 0 of 4 | 0 of 83 | 0 of 83 | 0 of 83 |
 | S3 | `Word_Lib` | 0 of 3 | 0 of 67 | 0 of 67 | 0 of 67 |
 | S4 | l4v `Basics`, `Eisbach_Tools`, `ML_Utils`, `Monads`, `Lib` | 0 of 3 | 0 of 145 | 0 of 145 | 0 of 145 |
 | S5 | seL4 RISCV64 specifications | 0 of 5 | 0 of 117 | 0 of 117 | 0 of 117 |
@@ -53,20 +53,20 @@ to rebuild it. The table and the diagram below are generated.
 
 | Stage | Scope | Theories | Lines | Needed by the S6 sessions |
 | --- | --- | --- | --- | --- |
-| S1 | HOL up to Nat | 14 | 17,698 | 14 |
-| S2 | HOL Main | 82 | 74,000 | 82 |
-| S3 | Word_Lib | 67 | 26,713 | 62 |
+| S1 | HOL up to Nat | 15 | 17,872 | 15 |
+| S2 | HOL Main | 83 | 75,654 | 83 |
+| S3 | Word_Lib | 67 | 26,911 | 62 |
 | S4 | l4v libraries | 145 | 49,158 | 104 |
 | S5 | seL4 RISCV64 specifications | 117 | 25,849 | 115 |
 | S6 | seL4 RISCV64 proofs | 377 | 343,501 | 377 |
-| All | | 802 | 536,919 | 754 |
+| All | | 804 | 538,945 | 756 |
 
-S6 is `AInvs`, `Refine`, `CRefine`, `Access`, `InfoFlow`, `InfoFlowC`. The lines leave out the 5 theories that only the seL4 C build creates (`CSpec.shared_types_defs`, `CSpec.shared_types_proofs`, `CSpec.structures_defs`, `CSpec.structures_proofs`, `ExecSpec.Kernel_Config`), whose size is known only after that build. Sources: Isabelle2025, l4v at 18e1416c5 (seL4's verification manifest of 2026-11-24), `L4V_ARCH=RISCV64`. The diagram shows the sessions that hold the needed theories; an arrow points from a session to a session that imports from it.
+S6 is `AInvs`, `Refine`, `CRefine`, `Access`, `InfoFlow`, `InfoFlowC`. The lines leave out the 5 theories that only the seL4 C build creates (`CSpec.shared_types_defs`, `CSpec.shared_types_proofs`, `CSpec.structures_defs`, `CSpec.structures_proofs`, `ExecSpec.Kernel_Config`), whose size is known only after that build. Sources: Isabelle2025-2, l4v at 18e1416c5 (seL4's verification manifest of 2026-11-24), `L4V_ARCH=RISCV64`. The diagram shows the sessions that hold the needed theories; an arrow points from a session to a session that imports from it.
 
 ```mermaid
 flowchart BT
     n0["Tools<br/>1 theory, S1"]:::s1
-    n1["HOL<br/>95 theories, S1 to S2"]:::s2
+    n1["HOL<br/>97 theories, S1 to S2"]:::s2
     n2["HOL-Eisbach<br/>2 theories, S3"]:::s3
     n3["HOL-Library<br/>10 theories, S3 to S6"]:::s3
     n4["Word_Lib<br/>52 theories, S3"]:::s3
@@ -230,7 +230,7 @@ See [docs/archive/PLAN.md](docs/archive/PLAN.md) for the design of the first sli
 
 ## Components
 
-- [isabelle_dedukti](https://github.com/Deducteam/isabelle_dedukti): exports Isabelle proofs to Dedukti; targets Isabelle2025.
+- [isabelle_dedukti](https://github.com/Deducteam/isabelle_dedukti): exports Isabelle proofs to Dedukti. Its README names Isabelle2025; we run its master on Isabelle2025-2, the version seL4's verification manifest pins (decision D7).
 - [Kontroli](https://github.com/01mf02/kontroli-rs): a Dedukti checker written in Rust (crate `kontroli`).
 - [RISC Zero](https://github.com/risc0/risc0): a zkVM that runs Rust guest programs and produces receipts.
 - [Lean 4](https://lean-lang.org): where the statement is used.

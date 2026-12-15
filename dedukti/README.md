@@ -26,8 +26,9 @@ that `kocheck` rejects it with `Unconvertible`. The checker tests in
 `zk/checker/tests/` and `zk/execute.sh` use the same broken copy. The
 export is deterministic, so a rerun leaves all three files unchanged.
 
-Made with Isabelle2025, `isabelle_dedukti` at commit `925d138`
-(2026-07-01) and `kocheck` 0.4.2. `kocheck` runs without `--eta`, which
+Made with Isabelle2025-2, `isabelle_dedukti` at commit `925d138`
+(2026-07-01) and `kocheck` 0.4.2. Isabelle2025 gives the same files, byte
+for byte (roadmap item 5). `kocheck` runs without `--eta`, which
 Pure does not need.
 
 ## Normalisation

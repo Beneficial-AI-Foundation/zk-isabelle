@@ -1,6 +1,6 @@
 # zk-isabelle roadmap
 
-*Last updated 2026-11-24.*
+*Last updated 2026-12-15.*
 
 **Goal: every theory of the seL4 proofs (l4v) in Lean**, each Isabelle
 theorem a Lean axiom backed by a RISC Zero receipt showing that Kontroli
@@ -49,17 +49,20 @@ A theory's status is the lowest status of its named theorems, in the
 order `translated`, `checked`, `receipt`. A theorem that cannot reach a
 status (for example one proved `by eval`, which the full export leaves
 out) keeps its theory below that status, and the stage review decides how
-to close it. A stage is **translated** when every named theorem of its
-theories is a Lean axiom (any status) and its alignments are proved. It is
-**proved** when every one of its theories has status `receipt`.
+to close it. A theory with no named theorems (for example `HOL.Try0`,
+which holds only ML code) takes its status from its Lean module, its
+native check and its receipt. A stage is **translated** when every named
+theorem of its theories is a Lean axiom (any status) and its alignments
+are proved. It is **proved** when every one of its theories has status
+`receipt`.
 
 | Stage | Scope | Alignments and notes |
 | --- | --- | --- |
 | Demo | First slice: one Pure lemma, one receipt, one Lean axiom | Done on 2026-11-19; archived on the branch `demo` and in `docs/archive/first-slice.md` |
 | S0 | Setup: prepare the repository for S1 (items 1 to 6) | No theories of its own |
-| S1 | HOL up to `Nat` (14 theories, counting `Tools.Code_Generator`; the exporter handles it today) | `nat` with Lean `Nat` |
-| S2 | HOL `Main` (96 theories, 82 beyond S1) | `int`, `list`, `option`, `set`, products. Proving needs the exporter to reach `Main` (item 21) |
-| S3 | `Word_Lib` (l4v's copy of the AFP entry), the 8 HOL-Library theories l4v uses, HOL-Eisbach (67 theories) | `'a::len word` with Lean `BitVec` |
+| S1 | HOL up to `Nat` (15 theories, counting `Tools.Code_Generator`; the exporter emits all of them today, item 5) | `nat` with Lean `Nat` |
+| S2 | HOL `Main` (98 theories, 83 beyond S1) | `int`, `list`, `option`, `set`, products. Proving needs the exporter to reach `Main` (item 21) |
+| S3 | `Word_Lib` (l4v's copy of the AFP entry), the 8 HOL-Library theories the graph puts in S3 (item 25), HOL-Eisbach (67 theories) | `'a::len word` with Lean `BitVec` |
 | S4 | l4v `Basics`, `Eisbach_Tools`, `ML_Utils`, `Monads` and `Lib` (145 theories) | The nondeterministic state monad and its Hoare logic |
 | S5 | seL4 RISCV64 specifications: machine, `ExecSpec`, `ASpec` (117 theories) | seL4's own axioms marked as assumptions |
 | S6 | seL4 RISCV64 proofs, sessions chosen in item 3: functional correctness (`AInvs`, `Refine`, `CRefine`) and security (`Access`, `InfoFlow`, `InfoFlowC`), with what they import: the C parser, AutoCorres, `CSpec` (377 theories) | seL4's top-level theorems. The C parser (`Simpl-VCG`, `CParser`) needs only `Main`, `Word_Lib` and one theory each of `Basics` and `ML_Utils`, so it can be translated alongside S4 and S5 |
@@ -69,7 +72,7 @@ Every stage sits on the one before: every l4v session builds on HOL
 specifications on `Lib`, the proofs on the specifications. Item 3 draws
 the full graph: the README shows the counts and the sessions, and
 [graph/](graph/README.md) holds the graph, how it is made, and the pins.
-Of the 425 theories of S1 to S5, the chosen S6 sessions need 377; the
+Of the 427 theories of S1 to S5, the chosen S6 sessions need 379; the
 others (for example `Word_Lib.Examples`) are in a stage only because their
 session is.
 
@@ -114,13 +117,21 @@ seL4 assumptions.
 
 - **The exporter has never reached `Main`.** It stops after
   `Set_Interval`; `List` builds with proofs but is not exported. Item 21.
-- **Size.** Exported proofs grow faster than the theories: about 2 KB of
-  `.dk` per Isabelle line for `Groups`, 17 KB up to `Set_Interval`. The
-  802 theories of S1 to S6 have 536,919 lines (item 3; the earlier
-  estimate was 550,000), so a weak extrapolation still gives about 9 to
-  55 GB of `.dk` and 5×10¹² to 3×10¹³ guest cycles. Items 7, 17, 21.
-- **Guest memory.** The guest holds every checked file in memory; 106 MB
-  for `Nat` is untested. Item 7.
+- **Size.** Exported proofs grow faster than the theories. The
+  exporter's own benchmark sizes over our line counts give about 2 KB of
+  `.dk` per Isabelle line for `Groups`, 17 KB up to `Set_Interval`, and
+  about 95 KB per line for the four theories between `Int` and
+  `Set_Interval`. The 804 theories of S1 to S6 have 538,945 lines (items 3
+  and 5). Assuming 17 to 100 KB per line gives about 9 to 54 GB of `.dk`;
+  assuming further that HOL and l4v cost as many guest cycles per byte as
+  Pure (about 560: 27.2 million cycles for 48 KB), that is 5×10¹² to
+  3×10¹³ guest cycles. A weak
+  extrapolation: automation-heavy l4v proofs may cost more per line.
+  Items 7, 17, 21.
+- **Guest memory.** The guest holds every checked file in memory. HOL up
+  to `Nat` is 118 MB of normalised `.dk` on Isabelle2025-2 (item 5; the
+  exporter's benchmark gives 106M for `HOL_Nat_wp`); it is untested in
+  the guest. Item 7.
 - **One oracle on the RISCV64 path.** `spec/machine/RISCV64/MachineOps.thy`
   proves `upto0_7_def` `by eval` (the code generator's oracle), so nothing
   that depends on it can be exported with proofs until it is reproved.
@@ -208,12 +219,13 @@ the repository for S1 and has no theories of its own.
 
   Plan: [plans/04-embedding-decisions.md](plans/04-embedding-decisions.md);
   the record: [EMBEDDING_DECISIONS.md](EMBEDDING_DECISIONS.md).
-- [ ] **5. Move to Isabelle2025-2.** [S] [ready] [you: install
+- [x] **5. Move to Isabelle2025-2.** [S] [ready] [you: install
   Isabelle2025-2] Re-register `isabelle_dedukti` and re-export Pure. If a
   `.dk` file changes, regenerate the Pure policy. Update the versions in
   `CLAUDE.md`. Depends on 2. Done when the Pure export, the checker tests
   and execute mode pass on 2025-2, and the theory graph is regenerated on
-  2025-2 (`pins.isabelle` in `docs/graph/config.json`).
+  2025-2 (`pins.isabelle` in `docs/graph/config.json`). Plan:
+  [plans/05-isabelle2025-2.md](plans/05-isabelle2025-2.md).
 - [ ] **6. CI.** [S] [ready] A GitHub Actions workflow that runs the
   checker tests on the Pure fixtures, builds the host and the verifier,
   and runs `lake build`, which verifies receipts once item 18 adds them.
@@ -227,9 +239,11 @@ Shared, first:
 - [ ] **7. Export `HOL_Groups_wp` and `HOL_Nat_wp`, count cycles.** [S]
   [ready] The sessions are defined in `isabelle_dedukti/examples/ROOT`;
   the exporter's `HOL.patch` is not needed (it touches `List` and later).
-  Normalise, check natively, run the guest in execute mode. Record `.dk`
-  size, native check time, guest memory, cycles and segments, and save the
-  journal's body-less declarations for item 8. Large exports are not
+  Normalise, check natively, run the guest in execute mode. Check that
+  every named theorem of the exported theories is present, since the
+  exporter exits with status 0 and leaves out a theorem whose proof
+  fails. Record `.dk` size, native check time, guest memory, cycles and
+  segments, and save the journal's body-less declarations for item 8. Large exports are not
   committed: they go to a gitignored directory and their hashes into the
   manifest (item 9); `dedukti/` keeps only small fixtures. Depends on 5.
   Done when the numbers are in `zk/README.md`.
@@ -309,7 +323,7 @@ time; item 19 starts at the hand-over.
   the theory's interface hash and its parents' interface hashes; the
   verifier links the chain; the policy of item 8. Depends on 8, 9. Done
   when it works on Pure and a small child theory (for example
-  `Tools.Code_Generator`, the 63-line theory that HOL imports first), and
+  `Tools.Code_Generator`, a 63-line theory that HOL imports directly), and
   `lake build` verifies their receipts.
 - [ ] **19. Receipts for HOL up to `Nat`.** [P] [ready after 16 to 18
   and the hand-over] [you: approve the spending] Full export, native
@@ -325,8 +339,8 @@ time; item 19 starts at the hand-over.
   Isabelle's new proof export that Makarius Wenzel is working on. Any
   contact with Deducteam goes through you. Starts during S1, after 5;
   blocks item 23 only.
-- [ ] **22. Translate `Main`.** [T] Status `translated` for its 95
-  theories; align `int`, `list`, `option`, `set` and products. Split at
+- [ ] **22. Translate `Main`.** [T] Status `translated` for the 83
+  theories of S2; align `int`, `list`, `option`, `set` and products. Split at
   item 20.
 - [ ] **23. Receipts for `Main`.** [P] Split at item 20.
 - [ ] **24. S2 review.** Includes the choice between RunPod and Boundless
@@ -335,17 +349,19 @@ time; item 19 starts at the hand-over.
 ### S3: `Word_Lib`
 
 - [ ] **25. Translate `Word_Lib`.** [T] [needs design] Use the l4v pin
-  of `docs/graph/config.json` (item 3); translate `Word_Lib`, the
-  HOL-Library theories it and l4v use (`Word`, `Sublist`, `Prefix_Order`, `Monad_Syntax`,
-  `Type_Length`, `Signed_Division`, `Rewrite`, `Numeral_Type`) and
-  HOL-Eisbach; align `'a::len word` with `BitVec`.
+  of `docs/graph/config.json` (item 3); translate `Word_Lib`, the eight
+  HOL-Library theories that `docs/graph/graph.json` puts in S3
+  (`Cardinality`, `Numeral_Type`, `Phantom_Type`, `Prefix_Order`,
+  `Signed_Division`, `Sublist`, `Type_Length`, `Word`) and HOL-Eisbach;
+  align `'a::len word` with `BitVec`.
 - [ ] **26. Receipts for S3.** [P]
 - [ ] **27. S3 review.**
 
 ### S4: l4v `Lib` and `Monads`
 
 - [ ] **28. Translate `Basics`, `Eisbach_Tools`, `ML_Utils`, `Monads` and
-  `Lib`.** [T] Split at item 27.
+  `Lib`.** [T] With `HOL-Library.Monad_Syntax`, which the graph puts in
+  S4. Split at item 27.
 - [ ] **29. Receipts for S4.** [P]
 - [ ] **30. S4 review.**
 

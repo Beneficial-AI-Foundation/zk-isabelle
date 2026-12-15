@@ -4,8 +4,8 @@
 # write the negative fixture dedukti/pure/broken/Pure.dk, a copy with one
 # proof broken, and confirm that kocheck rejects it.
 #
-# Requires Isabelle2025 with the isabelle_dedukti component registered, and
-# kocheck on the PATH (see CLAUDE.md).
+# Requires Isabelle2025-2 with the isabelle_dedukti component registered,
+# and kocheck on the PATH (see CLAUDE.md). Isabelle2025 gives the same files.
 
 set -euo pipefail
 

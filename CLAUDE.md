@@ -16,7 +16,7 @@ Install these on the machine before starting. Check each with the command shown.
 
 | Tool | Purpose | Check |
 | --- | --- | --- |
-| Isabelle2025 | Builds the theory and records proof terms | `isabelle version` |
+| Isabelle2025-2 | Builds the theory and records proof terms | `isabelle version` |
 | `isabelle_dedukti` component (Deducteam) | Exports proof terms to Dedukti `.dk` | `isabelle components -l` lists it |
 | Rust (rustup, stable) | Kontroli, host and guest | `cargo --version` |
 | `kocheck` (`cargo install kocheck`) | Native Dedukti checker, used before the zkVM | `kocheck --help` |
@@ -27,10 +27,10 @@ Install these on the machine before starting. Check each with the command shown.
 
 Notes:
 
-- `isabelle_dedukti` targets Isabelle2025. Use the exact Isabelle version its README names, and follow its README for registering the component and for the export commands.
+- Use Isabelle2025-2, the version seL4's verification manifest pins (decision D7 of `docs/ROADMAP.md`). The README of `isabelle_dedukti` still names Isabelle2025, but its master builds on Isabelle2025-2 and exports Pure byte for byte as on Isabelle2025, and HOL up to `Nat` with every emitted file accepted by `kocheck` (item 5; item 7 checks that no theorem is missing). Follow its README for registering the component and for the export commands. One checkout serves both versions, one at a time: each Isabelle rebuilds the component's jar (`lib/classes/dedukti.jar`) when the other built it last, so never run the two versions at the same time on that checkout; use a second checkout for that.
 - The `kontroli` crate on crates.io (0.4.0) is the library only, and it is `#![no_std]`, which is a good sign for running it as a zkVM guest. The `kocheck` binary is a separate crate.
 - The kontroli-rs repository ships `examples/pure.dk`, which can be the first guest input before our own export works.
-- Versions in use (2026-11-19): Isabelle2025, `isabelle_dedukti` at `925d138`, `kocheck` 0.4.2 (`kontroli` 0.4.0), RISC Zero 3.1.0 (`rzup install`; crates `risc0-zkvm` 3.1.0 and `risc0-build` 3.0.7), Lean 4.28.0. l4v is pinned at `18e1416c5`, the commit seL4's verification manifest named on 2026-11-24 (`docs/graph/config.json`).
+- Versions in use (2026-12-15): Isabelle2025-2, `isabelle_dedukti` at `925d138`, `kocheck` 0.4.2 (`kontroli` 0.4.0), RISC Zero 3.1.0 (`rzup install`; crates `risc0-zkvm` 3.1.0 and `risc0-build` 3.0.7), Lean 4.28.0. l4v is pinned at `18e1416c5`, the commit seL4's verification manifest named on 2026-11-24 (`docs/graph/config.json`).
 - `kocheck` does not accept the exporter's files as they are: `dedukti/normalise.sh` drops `#REQUIRE` lines and each module's own name prefix. The guest checks the normalised files.
 - The exporter exits with status 0 even when it fails on a proof (for example one with `sorry`) and then leaves the theorem out, so always check that the target theorem is present.
 
@@ -58,8 +58,8 @@ Lean itself is trusted as usual, with the axiom taken on trust.
 
 - **The receipt must expose unproved declarations.** Dedukti accepts any declared symbol of type `prf P` with no body, so a file could simply declare the theorem. The journal must commit to every constant declared without a body, or the guest must check that list against a fixed allow-list. Status: handled. Theorems arrive as `thm name : statement := proof.`; the journal lists every declaration without a body and every rewrite rule, and the verifier checks both against `zk/policy/pure.json`.
 - **Kontroli as a zkVM guest is untested.** The library is `no_std`, but its dependencies are untested for a guest target, and the parallel `kocheck` features (`-j`, `-c`) should not be used in the guest. Status: works. `kontroli` 0.4.0 builds unchanged for RISC Zero 3.1.0 and checks Pure in 27.2 million cycles.
-- **The exporter on our setup.** Status: works on Isabelle2025 after normalisation for `kocheck`. It does not reject `sorry` cleanly: it exits with status 0 and leaves the theorem out, so the scripts and the guest check that the target theorem is present.
-- **Proof cost.** Pure at about 60K should be cheap; HOL Groups at about 12M is unmeasured. Keep the first milestones on Pure only. Status: Pure alone costs 27.2 million guest cycles. The first slice (Pure plus one lemma, 28.2 million cycles) took 34.5 minutes of CPU proving; see `docs/archive/first-slice.md`. Groups remains unmeasured.
+- **The exporter on our setup.** Status: works on Isabelle2025-2 after normalisation for `kocheck`. It does not reject `sorry` cleanly: it exits with status 0 and leaves the theorem out, so the scripts and the guest check that the target theorem is present.
+- **Proof cost.** Pure (48 KB of normalised `.dk`) is cheap; HOL up to `Groups` (10 MB of normalised `.dk` on Isabelle2025-2, item 5; the exporter's benchmark gives 12M) is unmeasured in the guest. Keep the first milestones on Pure only. Status: Pure alone costs 27.2 million guest cycles. The first slice (Pure plus one lemma, 28.2 million cycles) took 34.5 minutes of CPU proving; see `docs/archive/first-slice.md`. Groups remains unmeasured.
 
 The risks of the seL4 stages are in `docs/ROADMAP.md`.
 

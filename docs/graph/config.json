@@ -1,7 +1,7 @@
 {
   "arch": "RISCV64",
   "pins": {
-    "isabelle": "Isabelle2025",
+    "isabelle": "Isabelle2025-2",
     "l4v": "18e1416c52d92b861674c096f8b4a5a183c7c63f",
     "manifest": "05d4186be77365d4f95f8ff845d23591874eb411",
     "manifest_date": "2026-11-24"
