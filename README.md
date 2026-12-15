@@ -16,15 +16,16 @@ in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Status
 
-**Now:** item 6 of [S0](docs/ROADMAP.md#s0-setup), CI: the workflow is
-in place and the item is done when its run on `main` passes. Then S1,
-starting with item 7: export HOL up to `Groups` and `Nat`, check that
-every named theorem is present, and count the guest's cycles.
+**Now:** S0 is done. Next is the licence work brought forward from
+item 31 (a licence file for our own code, and the notices for the
+Isabelle and l4v `lib/` material in the repository). Then S1, starting
+with item 7: export HOL up to `Groups` and `Nat`, check that every named
+theorem is present, and count the guest's cycles.
 
 | Stage | Scope | Items done | Theories translated | Checked | Receipt |
 | --- | --- | --- | --- | --- | --- |
 | Demo | First slice, archived on the branch `demo` | done | 1 of 1 | 1 of 1 | 1 of 1 |
-| S0 | Setup: prepare the repository for S1 | 5 of 6 | | | |
+| S0 | Setup: prepare the repository for S1 | 6 of 6 | | | |
 | S1 | HOL up to `Nat` | 0 of 14 | 0 of 15 | 0 of 15 | 0 of 15 |
 | S2 | HOL `Main` | 0 of 4 | 0 of 83 | 0 of 83 | 0 of 83 |
 | S3 | `Word_Lib` | 0 of 3 | 0 of 67 | 0 of 67 | 0 of 67 |

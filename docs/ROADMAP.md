@@ -226,12 +226,13 @@ the repository for S1 and has no theories of its own.
   and execute mode pass on 2025-2, and the theory graph is regenerated on
   2025-2 (`pins.isabelle` in `docs/graph/config.json`). Plan:
   [plans/05-isabelle2025-2.md](plans/05-isabelle2025-2.md).
-- [ ] **6. CI.** [S] [ready] A GitHub Actions workflow that runs the
+- [x] **6. CI.** [S] [ready] A GitHub Actions workflow that runs the
   checker tests on the Pure fixtures, builds the host and the verifier,
   and runs `lake build`, which verifies receipts once item 18 adds them.
   No Isabelle and no proving in CI. Depends on 5. Done when the workflow
   passes on `main`. Plan: [plans/06-ci.md](plans/06-ci.md); the workflow:
-  [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+  [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Passed on
+  `main` on 2026-12-15: [run 49503422732](https://github.com/Beneficial-AI-Foundation/zk-isabelle/actions/runs/49503422732).
 
 ### S1: HOL up to `Nat`
 
